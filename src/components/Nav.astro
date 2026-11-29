@@ -1,11 +1,24 @@
 ---
+/**
+ * The site menu. A page can put its own links first via the default slot,
+ * e.g. an obsession page's in-page "Read more":
+ *
+ *   <Nav><a href="#about" class="nav__link">Read more</a></Nav>
+ *
+ * Give slotted links the `nav__link` class so they share the menu's style.
+ *
+ * `scrolls` lets the menu scroll away with the page instead of staying fixed,
+ * for pages whose content runs full-width under the corner (Anna Atkins).
+ */
 interface Props {
   current?: 'about' | 'notes' | 'inspirations' | 'how' | null;
+  scrolls?: boolean;
 }
-const { current = null } = Astro.props;
+const { current = null, scrolls = false } = Astro.props;
 ---
 
-<nav class="nav">
+<nav class:list={['nav', { 'nav--scrolls': scrolls }]}>
+  <slot />
   <a href="/about/" class="nav__link" aria-current={current === 'about' ? 'page' : null}>
     About
   </a>
@@ -32,7 +45,11 @@ const { current = null } = Astro.props;
     z-index: 10;
   }
 
-  .nav__link {
+  .nav--scrolls {
+    position: absolute;
+  }
+
+  .nav :global(.nav__link) {
     font: var(--text-label);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
@@ -40,18 +57,18 @@ const { current = null } = Astro.props;
     padding: var(--s-1) 0;
   }
 
-  .nav__link:hover,
-  .nav__link:focus-visible {
+  .nav :global(.nav__link:hover),
+  .nav :global(.nav__link:focus-visible) {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.3em;
   }
 
   /* Current page: the link colour, led by a small solid accent square. */
-  .nav__link[aria-current='page'] {
+  .nav :global(.nav__link[aria-current='page']) {
     color: var(--link);
   }
-  .nav__link[aria-current='page']::before {
+  .nav :global(.nav__link[aria-current='page']::before) {
     content: '';
     display: inline-block;
     width: var(--s-2);

@@ -2,6 +2,7 @@
 import '../../styles/tokens.css';
 import volumesData from '../../../public/anna-atkins/volumes.json';
 import Wordmark from '../../components/Wordmark.astro';
+import Nav from '../../components/Nav.astro';
 import Analytics from '../../components/Analytics.astro';
 import SideNote from '../../components/SideNote.astro';
 import Email from '../../components/Email.astro';
@@ -55,6 +56,7 @@ const showBuy = false;
      values, because the page is dark. */
   --bg:          var(--atkins-night);
   --fg:          var(--atkins-cream);
+  --fg-dim:      var(--atkins-cream-dim);
   --accent-2:    var(--cv-teal);
   --note-marker: var(--red-light);
 }
@@ -100,37 +102,8 @@ body::after {
   align-items: end;
 }
 
-/* Top-right navigation menu, white letters, hairline-thin uppercase. */
-.hero__menu {
-  position: absolute;
-  top: 4vh; right: 8vw;
-  display: flex; gap: 2.6em;
-  font-family: var(--font-sans);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  z-index: 3;
-}
-.hero__menu a {
-  color: #fff;
-  text-decoration: none;
-  position: relative;
-  padding-bottom: 4px;
-  transition: opacity 200ms ease;
-}
-.hero__menu a::after {
-  content: '';
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 1px;
-  background: #fff;
-  opacity: 0;
-  transform: scaleX(0.4);
-  transform-origin: left;
-  transition: opacity 220ms ease, transform 320ms cubic-bezier(.16,.84,.44,1);
-}
-.hero__menu a:hover::after { opacity: 0.9; transform: scaleX(1); }
-.hero__menu-off { color: #fff; opacity: 0.45; cursor: default; padding-bottom: 4px; }
+/* The Buy link while prints aren't live. */
+.nav__link--off { color: var(--fg-dim); cursor: default; }
 
 .hero__title-block { max-width: 56ch; }
 
@@ -193,6 +166,9 @@ body::after {
   flex-direction: column;
   align-items: center;
   gap: 44px;
+  /* The shelf sits under the stacked menu (~165px tall) in the right column,
+     so keep it clear of the menu on short screens. */
+  margin-top: 200px;
   opacity: 0;
   animation: fadeUp 2s 0.7s forwards;
 }
@@ -704,7 +680,7 @@ html.reader-open body {
     padding: 14vh 8vw 8vh;
     gap: 4vh;
   }
-  .shelf-wrap { justify-self: stretch; }
+  .shelf-wrap { justify-self: stretch; margin-top: 0; }
   .shelf { grid-template-columns: repeat(5, minmax(0, 88px)); }
   .intro__wrap { grid-template-columns: 1fr; }
   .intro__epigraph blockquote { font-size: 21px; }
@@ -712,6 +688,8 @@ html.reader-open body {
 
 @media (max-width: 600px) {
   body { font-size: 17px; }
+  /* Start the title below the stacked menu (five links, ~165px tall). */
+  .hero { padding-top: calc(var(--page-pad-y) + 200px); }
   .hero__title { font-size: 64px; }
   .hero__byline { font-size: 18px; }
   .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 12px; }
@@ -725,15 +703,14 @@ em.sp { font-style: italic; font-weight: inherit; }
 </head>
 <body>
 <Wordmark href="/" light />
+<Nav scrolls>
+  {showBuy && (buyLive
+    ? <a href={buyHref} class="nav__link">Buy</a>
+    : <span class="nav__link nav__link--off" title="Prints coming soon">Buy</span>)}
+  <a href="#about" class="nav__link">Read more</a>
+</Nav>
 
 <header class="hero">
-  <nav class="hero__menu" aria-label="Primary">
-    {showBuy && (buyLive
-      ? <a href={buyHref}>Buy</a>
-      : <span class="hero__menu-off" title="Prints coming soon">Buy</span>)}
-    <a href="#about">About</a>
-    <a href="/how/">How?</a>
-  </nav>
 
   <div class="hero__title-block">
 
