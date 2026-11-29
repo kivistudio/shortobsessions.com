@@ -40,10 +40,10 @@ const noteId = `${uid}-note`;
 
 <style>
   /* The in-body marker: a small red asterisk that hugs the annotated word,
-     matching <FootnoteRef> (--cv-red, bold, superscript). It's a <label>, so
+     matching <FootnoteRef> (--note-marker, bold, superscript). It's a <label>, so
      clicking (or keyboard-toggling its checkbox) reveals the note. */
   .sidenote__anchor {
-    color: var(--cv-red, currentColor);
+    color: var(--note-marker);
     font-weight: 700;
     font-size: 0.85em;
     vertical-align: super;
@@ -58,9 +58,8 @@ const noteId = `${uid}-note`;
   /* The checkbox is visually hidden (sr-only), so surface its focus ring on the
      visible asterisk instead, for keyboard users. */
   .sidenote__switch:focus-visible + .sidenote__anchor {
-    outline: 2px solid var(--cv-red, currentColor);
+    outline: 2px solid var(--accent-2);
     outline-offset: 2px;
-    border-radius: 2px;
   }
 
   /* Hidden until revealed — either by clicking this note's own marker (checkbox)
@@ -81,14 +80,13 @@ const noteId = `${uid}-note`;
     margin: var(--s-3) 0 var(--s-4);
     padding-left: var(--s-4);
     border-left: 1px solid var(--hairline);
-    font-size: 14px;
-    line-height: 1.5;
+    font: var(--text-small);
     color: var(--fg-dim);
     animation: sidenote-flash 1.8s ease-out;
   }
   @keyframes sidenote-flash {
     from {
-      background: color-mix(in srgb, var(--cv-red) 22%, transparent);
+      background: color-mix(in srgb, var(--note-marker) 22%, transparent);
     }
     to {
       background: transparent;
@@ -98,12 +96,15 @@ const noteId = `${uid}-note`;
     display: none;
   }
 
-  /* Links inside a note stay quiet until hovered, matching prose links. */
+  /* Links inside a note: link colour, underlined on hover and focus. */
   .sidenote :global(a) {
-    border-bottom: 1px solid var(--hairline);
+    color: var(--link);
   }
-  .sidenote :global(a:hover) {
-    border-bottom-color: var(--fg);
+  .sidenote :global(a:hover),
+  .sidenote :global(a:focus-visible) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
 
   /* Revealed — wide viewports (desktop, iPad landscape): float the note into the
@@ -126,7 +127,7 @@ const noteId = `${uid}-note`;
     .sidenote__switch:checked ~ .sidenote .sidenote__marker,
     .sidenote:target .sidenote__marker {
       display: inline;
-      color: var(--cv-red, currentColor);
+      color: var(--note-marker);
       font-weight: 700;
       margin-right: 0.35em;
     }

@@ -26,9 +26,8 @@ const { note } = Astro.props;
      underlines. */
   sup.footnote-ref a {
     position: relative;
-    color: var(--cv-red, currentColor);
+    color: var(--note-marker);
     font-weight: 700;
-    border-bottom: none;
     text-decoration: none;
   }
   sup.footnote-ref a:hover,
@@ -49,7 +48,7 @@ const { note } = Astro.props;
     height: 2em;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: color-mix(in srgb, var(--cv-red) 28%, transparent);
+    background: color-mix(in srgb, var(--note-marker) 28%, transparent);
     pointer-events: none;
     z-index: -1;
     animation: fn-ref-flash 1.8s ease-out forwards;

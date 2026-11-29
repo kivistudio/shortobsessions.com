@@ -23,16 +23,15 @@ const target = `sn-${forId}-note`;
 >
 
 <style>
-  /* Same asterisk idiom as <SideNote>'s marker (--cv-red, bold, superscript),
+  /* Same asterisk idiom as <SideNote>'s marker (--note-marker, bold, superscript),
      but an anchor rather than a checkbox label — it references, it doesn't own. */
   .sidenote-ref {
-    color: var(--cv-red, currentColor);
+    color: var(--note-marker);
     font-weight: 700;
     font-size: 0.85em;
     vertical-align: super;
     line-height: 0;
     margin-left: 1px;
-    border-bottom: 0;
     text-decoration: none;
     cursor: pointer;
   }

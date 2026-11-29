@@ -58,118 +58,110 @@ const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
     margin: 0 auto;
   }
 
-  /* h1 — the single display step. Lowercase-agnostic; Medium for presence. */
+  /* h1 — the page title, set as written: big, not heavy. */
   .md__prose :global(h1) {
-    font-family: var(--font-mono);
-    font-size: 28px;
-    font-weight: 500;
+    font: var(--text-title);
     color: var(--fg);
     margin: 0 0 var(--s-6);
-    letter-spacing: var(--nav-tracking);
-    text-transform: uppercase;
   }
 
-  /* h2 — tracked small-caps kicker (nav idiom), full ink, not greyed. Space
-     ABOVE far exceeds space BELOW so each heading binds to the text it leads. */
+  /* h2 — section heading, lowercase, full ink. Space ABOVE far exceeds space
+     BELOW so each heading binds to the text it leads. */
   .md__prose :global(h2) {
-    font-family: var(--font-mono);
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: var(--nav-tracking);
-    text-transform: uppercase;
+    font: var(--text-heading);
+    text-transform: lowercase;
     color: var(--fg);
-    margin: var(--s-8) 0 var(--s-4);
+    margin: var(--s-8) 0 var(--s-3);
   }
 
   .md__prose :global(h3) {
-    font-size: 18px;
-    font-weight: 600;
+    font: var(--text-body);
+    font-weight: 500;
     color: var(--fg);
     margin: var(--s-6) 0 var(--s-3);
   }
 
   /* Heading anchors — rehype-autolink-headings wraps each heading's text in an
-     <a href="#id"> permalink. It must read as a plain heading (no body-link
-     underline), with a quiet affordance: a red "#" hangs into the left margin on
+     <a href="#id"> permalink. It must read as a plain heading (no link colour),
+     with a quiet affordance: a red "#" hangs into the left margin on
      hover/focus, so the link-ability is discoverable without cluttering the
-     resting state. Explicit per-level selectors so they out-specify the generic
-     .md__prose a underline above. */
-  .md__prose :global(h1) a,
-  .md__prose :global(h2) a,
-  .md__prose :global(h3) a,
-  .md__prose :global(h4) a,
-  .md__prose :global(h5) a,
-  .md__prose :global(h6) a {
+     resting state. Explicit per-level selectors so they out-specify the
+     generic prose link rule. */
+  .md__prose :global(h1 a),
+  .md__prose :global(h2 a),
+  .md__prose :global(h3 a),
+  .md__prose :global(h4 a),
+  .md__prose :global(h5 a),
+  .md__prose :global(h6 a) {
     position: relative;
     color: inherit;
-    border-bottom: 0;
     text-decoration: none;
     cursor: pointer;
   }
-  .md__prose :global(h1) a::before,
-  .md__prose :global(h2) a::before,
-  .md__prose :global(h3) a::before,
-  .md__prose :global(h4) a::before,
-  .md__prose :global(h5) a::before,
-  .md__prose :global(h6) a::before {
+  .md__prose :global(h1 a::before),
+  .md__prose :global(h2 a::before),
+  .md__prose :global(h3 a::before),
+  .md__prose :global(h4 a::before),
+  .md__prose :global(h5 a::before),
+  .md__prose :global(h6 a::before) {
     content: "#";
     position: absolute;
     left: -0.9em;
-    color: var(--cv-red);
+    color: var(--note-marker);
     font-weight: 500;
     opacity: 0;
     transition: opacity 0.15s ease-out;
   }
-  .md__prose :global(h1) a:hover::before,
-  .md__prose :global(h2) a:hover::before,
-  .md__prose :global(h3) a:hover::before,
-  .md__prose :global(h4) a:hover::before,
-  .md__prose :global(h5) a:hover::before,
-  .md__prose :global(h6) a:hover::before,
-  .md__prose :global(h1) a:focus-visible::before,
-  .md__prose :global(h2) a:focus-visible::before,
-  .md__prose :global(h3) a:focus-visible::before,
-  .md__prose :global(h4) a:focus-visible::before,
-  .md__prose :global(h5) a:focus-visible::before,
-  .md__prose :global(h6) a:focus-visible::before {
+  .md__prose :global(h1 a:hover::before),
+  .md__prose :global(h2 a:hover::before),
+  .md__prose :global(h3 a:hover::before),
+  .md__prose :global(h4 a:hover::before),
+  .md__prose :global(h5 a:hover::before),
+  .md__prose :global(h6 a:hover::before),
+  .md__prose :global(h1 a:focus-visible::before),
+  .md__prose :global(h2 a:focus-visible::before),
+  .md__prose :global(h3 a:focus-visible::before),
+  .md__prose :global(h4 a:focus-visible::before),
+  .md__prose :global(h5 a:focus-visible::before),
+  .md__prose :global(h6 a:focus-visible::before) {
     opacity: 1;
   }
 
-  /* Body rhythm — paragraph gap ≈ 0.8× the leading (active whitespace). */
+  /* Body rhythm — one blank body line between paragraphs. */
   .md__prose :global(p) {
-    margin-bottom: var(--s-5);
-    font-size: 18px;
-    line-height: 1.7;
+    margin-bottom: var(--s-6);
   }
 
   .md__prose :global(ul),
   .md__prose :global(ol) {
-    margin: 0 0 var(--s-5);
+    margin: 0 0 var(--s-6);
     padding-left: var(--s-5);
   }
 
   .md__prose :global(li) {
-    font-size: 18px;
-    line-height: 1.6;
     margin-bottom: var(--s-3);
   }
 
-  .md__prose :global(a) {
-    border-bottom: 1px solid var(--hairline);
+  /* Links are colour only at rest. :where() keeps this rule below the heading
+     anchors above; classed links (the side-note asterisks) keep their own
+     note-marker styling. */
+  .md__prose :global(a:where(:not([class]))) {
+    color: var(--link);
   }
 
-  .md__prose :global(a:hover) {
-    border-bottom-color: var(--fg);
+  .md__prose :global(a:where(:not([class])):hover),
+  .md__prose :global(a:where(:not([class])):focus-visible) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
 
-  /* Pull-quotes carry the brand green (--cv-teal, the "so.." divider rule) as the
-     left rule, matched to the logo divider's thickness (2px: the SVG path's
-     stroke-width, rendered 1:1 via non-scaling-stroke). Full-ink text so a quoted
+  /* Quotes are framed by the teal mark rule; full-ink text so a quoted
      definition reads with presence. */
   .md__prose :global(blockquote) {
     margin: var(--s-5) 0;
     padding-left: var(--s-5);
-    border-left: 2px solid var(--cv-teal);
+    border-left: 2px solid var(--accent-2);
     color: var(--fg);
   }
   .md__prose :global(blockquote p) {
@@ -183,8 +175,7 @@ const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
   }
 
   .md__prose :global(code) {
-    font-family: var(--font-mono);
-    font-size: 0.9em;
+    font-family: var(--font-sans);
   }
 
   /* Images sit within the measure, never overflow it. Rounded + hairline so a
@@ -198,13 +189,12 @@ const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
     border-radius: 3px;
   }
 
-  /* Tables — scrollable on narrow widths so the page body never scrolls. */
+  /* Tables use rules, not boxes. */
   .md__prose :global(table) {
     width: 100%;
     border-collapse: collapse;
-    margin: 0 0 var(--s-5);
-    font-size: 15px;
-    line-height: 1.5;
+    margin: 0 0 var(--s-6);
+    font: var(--text-small);
   }
   .md__prose :global(th),
   .md__prose :global(td) {
@@ -213,13 +203,10 @@ const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
     padding: var(--s-3);
     border-bottom: 1px solid var(--hairline);
   }
-  /* Header row borrows the nav/kicker idiom: tracked small-caps, full ink,
-     a heavier rule under it than between body rows. */
+  /* Header row: the small label idiom, full ink, a heavier rule under it. */
   .md__prose :global(th) {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: var(--nav-tracking);
+    font: var(--text-label-small);
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--fg);
     border-bottom: 1px solid var(--fg);
@@ -234,43 +221,41 @@ const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
   }
 
   /* Footer notes — asides the page could have covered but didn't. A quiet
-     endnote block set off by a top rule, echoing the about-page footnotes
-     (dim tone, smaller type); no markers, these aren't referenced from the
-     body. The label reads as a tracked small-caps kicker (nav idiom). */
+     endnote block set off by a top rule, in the dim tone and small text; no
+     markers, these aren't referenced from the body. Its heading reads as a
+     small label. */
   .md__prose :global(.md-notes) {
     margin-top: var(--s-8);
     padding-top: var(--s-5);
     border-top: 1px solid var(--hairline);
     color: var(--fg-dim);
   }
-  .md__prose :global(.md-notes strong) {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: var(--nav-tracking);
+  .md__prose :global(.md-notes h1) {
+    font: var(--text-label-small);
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--fg);
     margin-bottom: var(--s-4);
   }
   .md__prose :global(.md-notes p),
   .md__prose :global(.md-notes li) {
-    font-size: 15px;
-    line-height: 1.6;
+    font: var(--text-small);
     color: var(--fg-dim);
   }
 
   .md__back {
     display: inline-block;
-    font-family: var(--font-mono);
-    font-size: var(--nav-size);
-    letter-spacing: var(--nav-tracking);
+    font: var(--text-label-small);
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
+    color: var(--fg);
     margin-top: var(--s-8);
-    opacity: 0.7;
   }
 
-  .md__back:hover {
-    opacity: 1;
+  .md__back:hover,
+  .md__back:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
   }
 </style>

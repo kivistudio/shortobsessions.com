@@ -39,8 +39,7 @@ const { notes } = Astro.props;
     margin: 0;
   }
   .footnotes__item {
-    font-size: 18px;
-    line-height: 1.7;
+    font: var(--text-body);
     color: var(--fg-dim);
     margin-bottom: var(--s-4);
     /* the flash paints inside these, so it hugs the note rather than the page */
@@ -57,18 +56,17 @@ const { notes } = Astro.props;
     animation: fn-flash 1.8s ease-out;
   }
   @keyframes fn-flash {
-    from { background: color-mix(in srgb, var(--cv-red) 22%, transparent); }
+    from { background: color-mix(in srgb, var(--note-marker) 22%, transparent); }
     to   { background: transparent; }
   }
   .footnotes__marker {
-    color: var(--cv-red, currentColor);
+    color: var(--note-marker);
     margin-right: 0.4em;
   }
   .footnotes__back {
     margin-left: 0.4em;
-    color: var(--cv-red, currentColor);
+    color: var(--note-marker);
     text-decoration: none;
-    border-bottom: none;
   }
   .footnotes__back:hover,
   .footnotes__back:focus-visible {

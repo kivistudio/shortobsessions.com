@@ -38,16 +38,17 @@ const obfuscated = `${user} [at] ${domain.replaceAll('.', ' [dot] ')}`;
 <style>
   :where(.email) {
     font: inherit;
-    color: inherit;
+    color: var(--link);
     background: none;
     border: 0;
-    border-bottom: 1px solid var(--hairline, currentColor);
     padding: 0;
     cursor: copy;
     user-select: all;
   }
 
-  :where(.email:hover) {
-    border-bottom-color: var(--fg, currentColor);
+  :where(.email:hover, .email:focus-visible) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
 </style>

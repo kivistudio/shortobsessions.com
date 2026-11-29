@@ -142,38 +142,19 @@ const notes = createFootnotes([
     margin: 0 auto;
   }
 
-  /* ── Type scale (Jost) ────────────────────────────────────────────────
-     28  page title   (Medium, lowercase — the one display step)
-     18  body / questions / footnotes
-     15  section label (Medium, uppercase, tracked — the "kicker" device)
-     13  meta          (credit, sign-off)
-     11  back link     (nav idiom)
-     Hierarchy comes from size + weight + space, never from greying text
-     (Müller-Brockmann). Ink for all structure & content; the dim tone is
-     reserved for genuinely secondary/meta text. ──────────────────────── */
-
-  /* Page title — the single display step. Lowercase (brand) and Medium for
-     presence; generous space below seats it above the reading column. */
-  /* Section markers — tracked small-caps kicker (same idiom as the nav),
-     full ink + Medium weight, NOT greyed. Space ABOVE (64) far exceeds space
-     BELOW (16) so each heading binds to the text it introduces (proximity). */
+  /* Section heading — lowercase, full ink, never greyed. Space ABOVE far
+     exceeds space BELOW so each heading binds to the text it introduces. */
   .about__h2 {
-    font-family: var(--font-mono);
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: var(--nav-tracking);
-    text-transform: uppercase;
+    font: var(--text-heading);
+    text-transform: lowercase;
     color: var(--fg);
     margin-top: var(--s-8);
-    margin-bottom: var(--s-4);
+    margin-bottom: var(--s-3);
   }
 
-  /* Body rhythm — paragraph gap ≈ 0.8× the ~31px leading, so blocks separate
-     cleanly without breaking the vertical column (active whitespace, Ruder). */
+  /* One blank body line between paragraphs. */
   .about__prose p {
-    margin-bottom: var(--s-5);
-    font-size: 18px;
-    line-height: 1.7;
+    margin-bottom: var(--s-6);
   }
 
   /* The name set off in body text — italic, so it reads as a title/name
@@ -182,12 +163,17 @@ const notes = createFootnotes([
     font-style: italic;
   }
 
-  .about__prose a {
-    border-bottom: 1px solid var(--hairline);
+  /* Links are colour only at rest. Classed links (the footnote back-arrow)
+     keep their own note-marker styling. */
+  .about__prose a:where(:not([class])) {
+    color: var(--link);
   }
 
-  .about__prose a:hover {
-    border-bottom-color: var(--fg);
+  .about__prose a:where(:not([class])):hover,
+  .about__prose a:where(:not([class])):focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
 
   .about__questions {
@@ -197,39 +183,32 @@ const notes = createFootnotes([
   }
 
   .about__questions li {
-    font-size: 18px;
-    line-height: 1.6;
     padding-left: var(--s-4);
     border-left: 1px solid var(--hairline);
     margin-bottom: var(--s-4);
   }
 
-  /* Sign-off + colophon credit — quiet meta in the dim tone, set apart from
-     the body but sharing the same left edge. */
+  /* Sign-off — quiet meta in the dim tone, set apart from the body but
+     sharing the same left edge. */
   .about__signoff {
     margin-top: var(--s-7);
     color: var(--fg-dim);
-    font-size: 13px;
-  }
-
-  .about__credit {
-    margin-top: var(--s-6);
-    color: var(--fg-dim);
-    font-size: 13px;
-    line-height: 1.6;
+    font: var(--text-small);
   }
 
   .about__back {
     display: inline-block;
-    font-family: var(--font-mono);
-    font-size: var(--nav-size);
-    letter-spacing: var(--nav-tracking);
+    font: var(--text-label-small);
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
+    color: var(--fg);
     margin-top: var(--s-8);
-    opacity: 0.7;
   }
 
-  .about__back:hover {
-    opacity: 1;
+  .about__back:hover,
+  .about__back:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
   }
 </style>
