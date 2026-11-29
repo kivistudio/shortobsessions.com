@@ -9,7 +9,7 @@
  * Fixed to the top-left as the header mark.
  *   href  — makes it a home link.
  *   light — force the light (paper) colour on a dark page that isn't themed via
- *           `body[data-theme="dark"]` (e.g. the self-contained Anna Atkins page).
+ *           `body[data-theme="dark"]` (e.g. the Anna Atkins page).
  *   hero  — render it huge + very faint, layered above the text and anchored to
  *           the top of the page so it's present at the top and scrolls away as
  *           you read. Decorative only (needs a positioned ancestor to anchor to).
@@ -49,8 +49,8 @@ const cls = `wordmark${light ? ' wordmark--light' : ''}${hero ? ' wordmark--hero
 <style>
   .wordmark {
     position: fixed;
-    /* Fallbacks so the mark also works on the self-contained Anna Atkins page,
-       which doesn't load tokens.css. */
+    /* Fallbacks so the mark also works on the parked Anna Atkins catalogue,
+       which doesn't load tokens.css yet. */
     top: var(--page-pad-y, 6vh);
     left: var(--page-pad-x, 8vw);
     z-index: 10;
@@ -59,7 +59,8 @@ const cls = `wordmark${light ? ' wordmark--light' : ''}${hero ? ' wordmark--hero
     color: var(--fg, #35363a);
   }
 
-  /* Force paper/white on a dark page without theme tokens (Anna Atkins). */
+  /* Force the light ink on a dark page that isn't themed via
+     body[data-theme='dark'] (Anna Atkins). */
   .wordmark--light {
     color: var(--paper, #fff);
   }
