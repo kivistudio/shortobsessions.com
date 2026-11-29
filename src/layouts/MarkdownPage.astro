@@ -220,7 +220,7 @@ const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
     font-style: italic;
   }
 
-  /* Footer notes — asides the page could have covered but didn't. A quiet
+  /* End notes — asides the page could have covered but didn't. A quiet
      endnote block set off by a top rule, in the dim tone and small text; no
      markers, these aren't referenced from the body. Its heading reads as a
      small label. */
@@ -230,12 +230,12 @@ const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
     border-top: 1px solid var(--hairline);
     color: var(--fg-dim);
   }
-  .md__prose :global(.md-notes h1) {
+  .md__prose :global(.md-notes h2) {
     font: var(--text-label-small);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--fg);
-    margin-bottom: var(--s-4);
+    margin: 0 0 var(--s-4);
   }
   .md__prose :global(.md-notes p),
   .md__prose :global(.md-notes li) {
