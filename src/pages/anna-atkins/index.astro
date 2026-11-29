@@ -576,7 +576,8 @@ html.reader-open body {
 .intro {
   position: relative;
   z-index: 2;
-  padding: 8vh 8vw 12vh;
+  /* Inset past the fixed logo and menu so the text never scrolls under them. */
+  padding: 8vh calc(var(--page-pad-x) + var(--chrome-clear)) 12vh;
   background: linear-gradient(to bottom, transparent, rgba(11,22,52,0.6));
 }
 .intro__wrap {
@@ -688,8 +689,6 @@ html.reader-open body {
 
 @media (max-width: 600px) {
   body { font-size: 17px; }
-  /* Start the title below the stacked menu (five links, ~165px tall). */
-  .hero { padding-top: calc(var(--page-pad-y) + 200px); }
   .hero__title { font-size: 64px; }
   .hero__byline { font-size: 18px; }
   .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 12px; }
@@ -703,7 +702,7 @@ em.sp { font-style: italic; font-weight: inherit; }
 </head>
 <body>
 <Wordmark href="/" light />
-<Nav scrolls>
+<Nav>
   {showBuy && (buyLive
     ? <a href={buyHref} class="nav__link">Buy</a>
     : <span class="nav__link nav__link--off" title="Prints coming soon">Buy</span>)}

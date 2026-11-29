@@ -93,6 +93,14 @@
   /* ── Layout ── */
   --page-pad-x: 8vw;
   --page-pad-y: 6vh;
+  --measure:    62ch;  /* reading column, ~60–65 characters a line */
+  /* The logo and menu are fixed on the gutters with no band behind them, so
+     content keeps clear of them by layout: this is the room reserved beside
+     content for the menu (~130px wide; the 72px logo fits too) plus a gap. */
+  --chrome-clear: 160px;
+  /* Text column: the measure, narrowed on smaller windows so it never runs
+     under the fixed logo or menu. Resolved where used, so ch is the body's. */
+  --column-width: min(var(--measure), max(32ch, 100vw - 2 * (var(--page-pad-x) + var(--chrome-clear))));
 }
 
 /* Over the video (the home page). It has no background colour: the poster

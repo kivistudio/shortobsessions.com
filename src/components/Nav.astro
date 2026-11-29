@@ -6,18 +6,14 @@
  *   <Nav><a href="#about" class="nav__link">Read more</a></Nav>
  *
  * Give slotted links the `nav__link` class so they share the menu's style.
- *
- * `scrolls` lets the menu scroll away with the page instead of staying fixed,
- * for pages whose content runs full-width under the corner (Anna Atkins).
  */
 interface Props {
   current?: 'about' | 'notes' | 'inspirations' | 'how' | null;
-  scrolls?: boolean;
 }
-const { current = null, scrolls = false } = Astro.props;
+const { current = null } = Astro.props;
 ---
 
-<nav class:list={['nav', { 'nav--scrolls': scrolls }]}>
+<nav class="nav">
   <slot />
   <a href="/about/" class="nav__link" aria-current={current === 'about' ? 'page' : null}>
     About
@@ -43,10 +39,6 @@ const { current = null, scrolls = false } = Astro.props;
     align-items: flex-end;
     gap: var(--s-1);
     z-index: 10;
-  }
-
-  .nav--scrolls {
-    position: absolute;
   }
 
   .nav :global(.nav__link) {

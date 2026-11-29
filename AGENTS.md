@@ -140,6 +140,10 @@ The rules that aren't visible in the code:
 - The home page has no background colour: the poster is the fallback.
 - Every page, obsession pages included, loads `tokens.css` and overrides only what differs;
   page-specific values get page-specific names (`--atkins-paper`, not `--paper`).
+- The logo and menu stay fixed on the gutters with no band behind them; content keeps
+  clear of them by layout (`--column-width`, `--chrome-clear`), not by covering them.
+- Desktop and tablet only for now: phones aren't a target, so don't spend effort on phone
+  layouts until we decide to.
 
 The site follows the Swiss / International Typographic Style (Müller-Brockmann, Ruder):
 hierarchy from a small rational scale and active whitespace; ink + two accents;
