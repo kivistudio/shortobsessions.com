@@ -70,6 +70,23 @@ jobs:
       - name: Build the product and policy notes
         run: pnpm run build && mv dist/shop-sync.json "$RUNNER_TEMP/shop-sync.json"
 
+      # The app is a Dev Dashboard app, which has no permanent Admin API
+      # token: its client ID and secret (SHOPIFY_ADMIN_API) are exchanged for
+      # one that lasts 24 hours (Shopify's client credentials grant). The app
+      # must be installed on the store with the scopes the steps below need.
+      - name: Get a Shopify access token
+        run: |
+          token=$(curl -sSf -X POST "https://$SHOPIFY_STORE/admin/oauth/access_token" \
+            --data-urlencode grant_type=client_credentials \
+            --data-urlencode "client_id=$CLIENT_ID" \
+            --data-urlencode "client_secret=$CLIENT_SECRET" | jq -r '.access_token // empty')
+          if [ -z "$token" ]; then echo "Shopify returned no access token" >&2; exit 1; fi
+          echo "::add-mask::$token"
+          echo "SHOPIFY_TOKEN=$token" >> "$GITHUB_ENV"
+        env:
+          CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.SHOPIFY_ADMIN_API }}
+
       # See scripts/shop-theme.mjs. The theme editor isn't used: this repo is
       # the theme's source of truth.
       - name: Publish the shop theme
@@ -78,10 +95,10 @@ jobs:
           SHOPIFY_FLAG_STORE: ${{ env.SHOPIFY_STORE }}
           # An Admin API token with the write_themes scope works as the CLI's
           # theme password.
-          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_ADMIN_API }}
+          SHOPIFY_CLI_THEME_TOKEN: ${{ env.SHOPIFY_TOKEN }}
 
       # See scripts/shop-sync.mjs.
       - name: Sync the product and policy notes
         run: node scripts/shop-sync.mjs "$RUNNER_TEMP/shop-sync.json"
         env:
-          SHOPIFY_ADMIN_TOKEN: ${{ secrets.SHOPIFY_ADMIN_API }}
+          SHOPIFY_ADMIN_TOKEN: ${{ env.SHOPIFY_TOKEN }}
