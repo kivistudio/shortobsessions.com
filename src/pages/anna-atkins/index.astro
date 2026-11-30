@@ -8,16 +8,6 @@ import SideNote from '../../components/SideNote.astro';
 import Email from '../../components/Email.astro';
 import favicon from '../../../assets/logos/favicon.png';
 import appleTouchIcon from '../../../assets/logos/180x180.png';
-
-// BUY sends people to the print's product page on Shopify (published there by
-// Creative Hub), where they choose size/framing and check out. Stays disabled
-// until both the store domain and the product handle are real.
-const SHOPIFY_DOMAIN = import.meta.env.PUBLIC_SHOPIFY_DOMAIN || 'shortobsessions.myshopify.com';
-const PRINT_HANDLE = 'products-2026-09-17-09-04-11-alaria-esculenta'; // Alaria esculenta
-const buyLive = !SHOPIFY_DOMAIN.startsWith('TODO_') && !PRINT_HANDLE.startsWith('TODO_');
-const buyHref = `https://${SHOPIFY_DOMAIN}/products/${PRINT_HANDLE}`;
-// Hidden for now; set to true to bring the Buy link back.
-const showBuy = false;
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -101,9 +91,6 @@ body::after {
   gap: 4vw;
   align-items: end;
 }
-
-/* The Buy link while prints aren't live. */
-.nav__link--off { color: var(--fg-dim); cursor: default; }
 
 .hero__title-block { max-width: 56ch; }
 
@@ -703,9 +690,6 @@ em.sp { font-style: italic; font-weight: inherit; }
 <body>
 <Wordmark href="/" light />
 <Nav>
-  {showBuy && (buyLive
-    ? <a href={buyHref} class="nav__link">Buy</a>
-    : <span class="nav__link nav__link--off" title="Prints coming soon">Buy</span>)}
   <a href="#about" class="nav__link">Read more</a>
 </Nav>
 
