@@ -51,9 +51,22 @@ function scan() {
   };
 }
 
-// The image renamed to a slug, and the note path that goes with it.
+// Whether another note or image in the folder already uses this slug. The
+// image being named doesn't count, so an image already at its slug keeps it.
+const slugTaken = (slug, image) =>
+  readdirSync(IMAGES_DIR).some(
+    (file) =>
+      file !== basename(image) &&
+      (isNote(file) || isImage(file)) &&
+      basename(file, extname(file)).toLowerCase() === slug,
+  );
+
+// The image renamed to a slug, and the note path that goes with it. A slug
+// already in use gets a number (`slug-2`, `slug-3`…), so nothing is overwritten.
 function slugPaths(image) {
-  const slug = slugify(basename(image, extname(image)));
+  const base = slugify(basename(image, extname(image)));
+  let slug = base;
+  for (let n = 2; slugTaken(slug, image); n++) slug = `${base}-${n}`;
   return {
     slug,
     image: join(IMAGES_DIR, `${slug}${extname(image).toLowerCase()}`),
