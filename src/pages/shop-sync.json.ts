@@ -26,7 +26,7 @@ async function card(note: Note) {
     url: url && absolute(url),
     text: showsText ? opening(note) : null,
     image: image ? await cardImage(image.src, image.alt) : null,
-    stage: note.data.form === 'product' ? note.data.stage : null,
+    status: note.data.form === 'product' ? note.data.status : null,
     topics: await getTopicTitles(note),
   };
 }
@@ -44,7 +44,7 @@ export const GET: APIRoute = async () => {
         handle: note.data.shopHandle,
         descriptionHtml: absoluteLinks(html),
         seo: { title: note.data.title, description: opening(note, 160) },
-        stage: note.data.stage,
+        status: note.data.status,
         topics: await getTopicTitles(note),
         linkGroups: await Promise.all(
           groups.map(async (group) => ({

@@ -1,5 +1,5 @@
 {%- liquid
-  assign stage = product.metafields.notes.stage.value
+  assign status = product.metafields.notes.status.value
   assign link_groups = product.metafields.notes.link_groups.value
 -%}
 
@@ -19,8 +19,8 @@
       <div>
         <h1 id="product-title" class="product__title">{{ product.title }}</h1>
         <p class="product__meta">
-          {%- if stage %}{% render 'stage', stage: stage %}{% endif -%}
-          {%- if stage and product.type != blank %} · {% endif -%}
+          {%- if status %}{% render 'status', status: status %}{% endif -%}
+          {%- if status and product.type != blank %} · {% endif -%}
           {{- product.type -}}
         </p>
       </div>

@@ -1,12 +1,12 @@
 {% doc %}
-  A note's stage, shown quietly: teal dots plus the word, as on the site.
+  A note's status, shown quietly: teal dots plus the word, as on the site.
   idea (.) → short obsession (..) → artifact (...), or abandoned (×).
 
-  @param {string} stage - 'idea', 'short-obsession', 'artifact' or 'abandoned'.
+  @param {string} status - 'idea', 'short-obsession', 'artifact' or 'abandoned'.
 {% enddoc %}
 
 {%- liquid
-  case stage
+  case status
     when 'idea'
       assign mark = '.'
     when 'short-obsession'
@@ -17,4 +17,4 @@
       assign mark = '×'
   endcase
 -%}
-<span class="stage"><span class="stage__mark" aria-hidden="true">{{ mark }}</span> {{ stage | replace: '-', ' ' }}</span>
+<span class="status"><span class="status__mark" aria-hidden="true">{{ mark }}</span> {{ status | replace: '-', ' ' }}</span>

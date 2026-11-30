@@ -1,11 +1,11 @@
 ---
 /**
- * The head of a note: where it lives, its title, subjects, stage and dates.
+ * The head of a note: where it lives, its title, subjects, status and dates.
  * A journal entry's heading is its date, so it shows no separate dates line.
  * `link` makes the title a link to the note's own page (in the Journal stream).
  */
 import PageDates from './PageDates.astro';
-import Stage from './Stage.astro';
+import Status from './Status.astro';
 import TopicPills from './TopicPills.astro';
 import { getTopicTitles, isoDate, noteTitle, type DatedNote } from '../lib/notes';
 
@@ -34,7 +34,7 @@ const title = noteTitle(note);
   )}
   <div class="note-header__meta">
     <TopicPills topics={topics} />
-    {'stage' in note.data && <span class="note-header__stage"><Stage stage={note.data.stage} /></span>}
+    {'status' in note.data && <span class="note-header__status"><Status status={note.data.status} /></span>}
     {!isJournal && <PageDates published={isoDate(note.data.date)} updated={updated} />}
   </div>
 </header>
@@ -70,7 +70,7 @@ const title = noteTitle(note);
   }
 
   .note-header__meta :global(.page-dates),
-  .note-header__stage {
+  .note-header__status {
     font: var(--text-small);
     color: var(--fg-dim);
     margin: 0;

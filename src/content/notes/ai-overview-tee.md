@@ -1,7 +1,7 @@
 ---
 title: "AI Overview T-shirt: short obsessions, according to Reddit"
 form: product
-stage: short-obsession
+status: short-obsession
 shopHandle: ai-overview-tee
 image:
   src: ../../assets/notes/ai-overview-tee.jpg

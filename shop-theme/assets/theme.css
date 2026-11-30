@@ -1,7 +1,7 @@
 /* The shop's styles. Every value comes from tokens.css, the site's design
    tokens (copied in at deploy from src/styles/tokens.css), so the shop and
    shortobsessions.com read as one place. Components mirror the site's:
-   .card ↔ src/components/Card.astro, .stage ↔ Stage.astro. */
+   .card ↔ src/components/Card.astro, .status ↔ Status.astro. */
 
 body {
   position: relative;
@@ -147,9 +147,9 @@ img {
   text-decoration: underline;
 }
 
-/* ── Stage: quiet teal dots plus the word ── */
+/* ── Status: quiet teal dots plus the word ── */
 
-.stage__mark {
+.status__mark {
   color: var(--accent-2);
   font-weight: 700;
   letter-spacing: 2px;

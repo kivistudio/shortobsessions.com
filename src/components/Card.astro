@@ -3,11 +3,11 @@
  * A note as a card. Two variants of one component:
  *
  *   - `note` (default): orange border, the title and the opening of the body
- *     (an image note shows only its image), subject pills, then the quiet stage
+ *     (an image note shows only its image), subject pills, then the quiet status
  *     and date. Field notes cards.
- *   - `compact`: the same, small, without the stage and date. Margin notes
+ *   - `compact`: the same, small, without the status and date. Margin notes
  *     and every link group. A product's compact card shows its image, title
- *     and stage, and links to the shop (or nowhere, before it has a handle).
+ *     and status, and links to the shop (or nowhere, before it has a handle).
  *     Built only from inline elements (spans), so it can sit in a <SideNote>
  *     inside a paragraph:
  *
@@ -20,7 +20,7 @@
  */
 import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
-import Stage from './Stage.astro';
+import Status from './Status.astro';
 import TopicPills from './TopicPills.astro';
 import { getTopicTitles, noteTitle, noteUrl, opening, type Note } from '../lib/notes';
 
@@ -42,7 +42,7 @@ const date =
   'date' in note.data
     ? { iso: note.data.date.toISOString(), short: note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) }
     : null;
-const stage = 'stage' in note.data ? note.data.stage : null;
+const status = 'status' in note.data ? note.data.status : null;
 const showMeta = !compact || isProduct;
 
 const Root = compact ? 'span' : 'article';
@@ -72,8 +72,8 @@ const imageSizes = compact ? '360px' : '400px';
       <TopicPills topics={topics} inline={compact} />
       {showMeta && (
         <Meta class="card__meta">
-          {stage && <Stage stage={stage} />}
-          {stage && date && ' · '}
+          {status && <Status status={status} />}
+          {status && date && ' · '}
           {date && <time datetime={date.iso}>{date.short}</time>}
         </Meta>
       )}

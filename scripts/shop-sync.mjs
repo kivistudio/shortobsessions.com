@@ -1,6 +1,6 @@
 // Writes each product note to its Shopify product: the description (the
 // note's body), the SEO title and description (its title and the opening of
-// its body), and metafields in the `notes` namespace for the theme: the stage,
+// its body), and metafields in the `notes` namespace for the theme: the status,
 // the subjects and the link groups as compact cards.
 //
 // Shopify owns everything else (published or draft, variants, prices, stock,
@@ -74,7 +74,7 @@ for (const [index, product] of products.entries()) {
     descriptionHtml: product.descriptionHtml,
     seo: product.seo,
     metafields: [
-      metafield('stage', 'single_line_text_field', product.stage),
+      metafield('status', 'single_line_text_field', product.status),
       metafield('topics', 'json', JSON.stringify(product.topics)),
       metafield('link_groups', 'json', JSON.stringify(product.linkGroups)),
     ],

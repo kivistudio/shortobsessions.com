@@ -60,7 +60,7 @@
      button's hover block. */
   --accent-2:     var(--teal-deep);
   /* Subject pills: the light teal as a fill, labelled in --ink (5.1:1).
-     Subjects are the prominent mark on a note; stages stay quiet. */
+     Subjects are the prominent mark on a note; statuses stay quiet. */
   --subject:      var(--cv-teal);
   /* Red is a function, not decoration: note asterisks, the heading-anchor #,
      the note flash. */

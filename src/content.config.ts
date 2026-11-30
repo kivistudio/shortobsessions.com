@@ -10,7 +10,7 @@ import { linkTypeIds } from './lib/link-types';
 // decides the URL and the required fields. Only the forms in use exist here;
 // add one when a note needs it.
 
-export const stages = ['idea', 'short-obsession', 'artifact', 'abandoned'] as const;
+export const statuses = ['idea', 'short-obsession', 'artifact', 'abandoned'] as const;
 
 // A link to another note: `{ to: <id>, as: <link type> }`. `as` is optional;
 // a link without one is shown under "Related". Link types live in
@@ -43,7 +43,7 @@ const notes = defineCollection({
         title: z.string(),
         form: z.literal('field-note'),
         date: z.coerce.date(),
-        stage: z.enum(stages),
+        status: z.enum(statuses),
       }),
       z.object({
         ...shared,
@@ -69,7 +69,7 @@ const notes = defineCollection({
         title: z.string(),
         // Material, colour, sizes and price are Shopify variant data, not fields.
         form: z.literal('product'),
-        stage: z.enum(stages),
+        status: z.enum(statuses),
         // The product's handle in Shopify. Without one the product isn't in the
         // shop yet: its cards link nowhere and the sync skips it.
         shopHandle: z.string().optional(),

@@ -2,7 +2,7 @@
   A card, as on shortobsessions.com (src/components/Card.astro):
 
   - `compact`: a note, small, in a 1px orange frame. An image note shows only
-    its image; a product its image, title and stage; any other note its
+    its image; a product its image, title and status; any other note its
     title and the opening of its body. Every link group on a product page.
   - `product`: no frame, the image on the page; the title above, and how to
     order it below. The shop landing.
@@ -28,7 +28,7 @@
 {%- else -%}
   {%- liquid
     assign image_only = false
-    if card.image and card.text == null and card.stage == null
+    if card.image and card.text == null and card.status == null
       assign image_only = true
     endif
     if card.url
@@ -49,7 +49,7 @@
         {%- if card.text %}<span class="card__text">{{ card.text | escape }}</span>{% endif -%}
       </{{ link_tag }}>
     {%- endunless -%}
-    {%- if card.topics.size > 0 or card.stage -%}
+    {%- if card.topics.size > 0 or card.status -%}
       <span class="card__foot">
         {%- if card.topics.size > 0 -%}
           <span class="pills" role="list" aria-label="{{ 'card.subjects' | t }}">
@@ -58,8 +58,8 @@
             {%- endfor -%}
           </span>
         {%- endif -%}
-        {%- if card.stage -%}
-          <span class="card__meta">{% render 'stage', stage: card.stage %}</span>
+        {%- if card.status -%}
+          <span class="card__meta">{% render 'status', status: card.status %}</span>
         {%- endif -%}
       </span>
     {%- endif -%}
