@@ -1,6 +1,6 @@
 # AGENTS.md — orientation for AI assistants working on this repo
 
-This file is read by Claude Code, Cursor, Aider, OpenAI Codex, etc. Ground yourself in it before making changes. It assumes you've read `README.md`.
+This file is read by Claude Code, Cursor, Aider, OpenAI Codex, etc. Ground yourself in it before making changes.
 
 ## What this repo is
 
@@ -11,9 +11,16 @@ static site: an umbrella shell plus self-contained obsession "parts", each its o
 - **`/about/`** — about page.
 - **`/anna-atkins/`** — _Photographs of British Algæ_ reader (Anna Atkins, 1843–1853):
   310 plates, 3 volumes, flip-book reading view.
-- **`/notes/`** — running notes on hyperfocus / short obsessions (MDX, with side/footnotes).
-- **`/inspirations/`** — a running list of influences (Markdown).
-- **`/how/`** — dated posts on the decisions and tools behind the site (MDX, with side notes).
+- **`/field-notes/`** — the garden: field notes as cards.
+- **`/journal/`** — the stream: full journal entries, newest first, in numbered pages.
+- **`/notes/<slug>/`** — every note's own page.
+- **`/notes/`**, **`/inspirations/`**, **`/how/`** — the older pages, off the menu until they
+  are migrated into notes.
+
+Notes are one content collection (`src/content/notes/`, schema in `src/content.config.ts`).
+The content model behind them, and the shop it feeds, is itself a note:
+`src/content/notes/content-model.md` (`/notes/content-model/`). Read it before changing
+notes, their pages or the shop.
 
 Built with **Astro** (vanilla output, no React, no client framework). The Anna Atkins reader
 is a single-file vanilla HTML/CSS/JS page (`src/pages/anna-atkins/index.astro`) that imports
@@ -48,13 +55,8 @@ These are load-bearing across every change. They override habits.
 # One-time
 mise trust                   # mise ignores this repo's [settings] until trusted
 mise install                 # Node from mise.toml; pnpm from package.json's "packageManager"
-make install                 # alias for `pnpm install`
-
-# Local dev
-make dev                     # http://localhost:4321/
-make build                   # → dist/
-make preview                 # serve dist/ statically
-make clean                   # nuke dist/, node_modules, .astro
+make install
+make help                    # every other target
 ```
 
 Browser testing — Playwright via uvx:
@@ -94,8 +96,8 @@ After changing the reader, open it in a desktop browser and flip through a Part.
 
 ## Conventions to keep (site-wide)
 
-- **Astro, vanilla output, no React.** `<script>` blocks for small interactivity (the Anna
-  Atkins reader).
+- **`<script>` blocks for small interactivity** (the Anna Atkins reader), never a client
+  framework.
 - **Semantic HTML first.** Use the element that means what you intend, not a styled `<div>`.
   Landmarks (`<main>`, `<nav>`, `<header>`, `<footer>`); one `<h1>` per page (an `.sr-only`
   one is fine when the visible mark is a logo) and no skipped heading levels; a `<section>`
@@ -110,9 +112,8 @@ After changing the reader, open it in a desktop browser and flip through a Part.
   name and stays plain.
 - **Every article carries its dates.** Any page or post of prose (About, a `/notes/` or
   `/how/` entry, a blog post) shows when it was published. When its content changes, set
-  its "Last updated on" date to that day. Pages use `<PageDates published="YYYY-MM-DD"
-  updated="YYYY-MM-DD" />`; dated MDX entries (`## 8 September 2026`) add a "Last updated
-  on" line under the heading. Fixing typos or markup alone isn't an update.
+  its "Last updated on" date to that day (`<PageDates>` on pages, `updated` on notes). Fixing
+  typos or markup alone isn't an update.
 - **Outbound links never use `rel="noreferrer"`** (nor `referrerpolicy="no-referrer"` or a
   site-wide `<meta name="referrer">` that hides the origin). The author wants every site she
   links to (the NYPL, small blogs, tools) to see shortobsessions.com in its analytics.
@@ -134,14 +135,10 @@ After changing the reader, open it in a desktop browser and flip through a Part.
 
 The rules that aren't visible in the code:
 
-- Use the tokens; no ad-hoc values. Ask before adding a token.
-- Orange acts, teal marks; red only for notes.
-- Headings are never greyed.
-- The home page has no background colour: the poster is the fallback.
+- Use the tokens; no ad-hoc values. When no role fits, add a role token to `tokens.css`
+  rather than using a palette value in a component.
 - Every page, obsession pages included, loads `tokens.css` and overrides only what differs;
   page-specific values get page-specific names (`--atkins-paper`, not `--paper`).
-- The logo and menu stay fixed on the gutters with no band behind them; content keeps
-  clear of them by layout (`--column-width`, `--chrome-clear`), not by covering them.
 - Desktop and tablet only for now: phones aren't a target, so don't spend effort on phone
   layouts until we decide to.
 
@@ -151,7 +148,6 @@ flush-left, ragged-right; restraint over decoration.
 
 ## Build hygiene
 
-- `dist/`, `node_modules/`, `.astro/` are gitignored.
 - `public/anna-atkins/book/` (~970 MB) **is** committed on purpose — the site must be
   self-contained for GitHub Pages.
 
@@ -161,9 +157,6 @@ flush-left, ragged-right; restraint over decoration.
   contain semicolons). Always anchor on end-of-line.
 - `body.style.overflow = 'hidden'` alone wasn't enough to suppress the document scrollbar
   during page flips; a `.reader-open` class on `<html>` that locks html + body fixed it.
-- **Background video with `z-index: -1` inside a body without its own stacking context renders
-  behind the body's background — invisible.** `src/styles/tokens.css` adds `isolation: isolate`
-  to `body` to fix this; don't remove it.
 - **`libvpx-vp9` produced larger files than `libx264` for the landing footage.** We ship only
   the H.264 mp4 (`assets/video/landing.mp4`). Don't add a webm back unless you've verified it's
   actually smaller.
@@ -176,15 +169,8 @@ Don't push or open a PR unless asked. Leave unrelated untracked files out of the
 
 ## Deployment
 
-GitHub Pages, source = GitHub Actions, workflow at `.github/workflows/deploy.yml`:
-
-1. `withastro/action` sets up Node (`node-version: 24` in the workflow — keep in sync with
-   `mise.toml`) and pnpm (from `packageManager` in `package.json`), installs, and runs
-   `astro build` with `PUBLIC_SHOPIFY_DOMAIN=${{ secrets.SHOPIFY_DOMAIN }}` injected.
-2. Upload `./dist` as the Pages artifact and deploy.
-
-Custom domain `shortobsessions.com` is set via `public/CNAME`. Repo:
-`https://github.com/kivistudio/so.london`.
+GitHub Pages from GitHub Actions (`.github/workflows/deploy.yml`). Keep the workflow's
+`node-version` in sync with `mise.toml`. Repo: `https://github.com/kivistudio/so.london`.
 
 ## When in doubt
 

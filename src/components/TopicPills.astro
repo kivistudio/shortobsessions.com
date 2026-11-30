@@ -1,0 +1,34 @@
+---
+/** A note's subjects: the prominent teal pills. */
+interface Props {
+  topics: string[];
+}
+const { topics } = Astro.props;
+---
+
+{topics.length > 0 && (
+  <ul class="pills" aria-label="Subjects">
+    {topics.map((topic) => <li class="pill">{topic}</li>)}
+  </ul>
+)}
+
+<style>
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pill {
+    background: var(--subject);
+    color: var(--ink);
+    font: var(--text-small);
+    font-weight: 500;
+    line-height: 1;
+    padding: var(--s-2) var(--s-3);
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Wordmark from '../components/Wordmark.astro';
+import Card from '../components/Card.astro';
+import { getNotes } from '../lib/notes';
+
+// The garden: everything linked and revised, never the Journal's dated stream.
+const notes = await getNotes('field-note');
+---
+
+<BaseLayout title="Field notes — Short Obsessions">
+  <Nav current="field-notes" />
+
+  <main class="field-notes">
+    <Wordmark href="/" dock />
+    <h1 class="field-notes__title">Field notes</h1>
+    <div class="field-notes__cards">
+      {notes.map((note) => <Card note={note} />)}
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  /* Top clears the docking wordmark, as on the Markdown pages. */
+  .field-notes {
+    min-height: 100vh;
+    padding: calc(var(--page-pad-y) + 48px + var(--s-7)) calc(var(--page-pad-x) + var(--chrome-clear)) calc(var(--page-pad-y) * 2);
+  }
+
+  .field-notes__title {
+    font: var(--text-heading);
+    margin-bottom: var(--s-6);
+  }
+
+  .field-notes__cards {
+    columns: 3 320px;
+    column-gap: var(--s-6);
+  }
+</style>

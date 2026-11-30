@@ -1,0 +1,33 @@
+import { getCollection, getEntries, type CollectionEntry } from 'astro:content';
+
+export type Note = CollectionEntry<'notes'>;
+export type DatedNote = Extract<Note, { data: { date: Date } }>;
+
+const isDated = (note: Note): note is DatedNote => 'date' in note.data;
+
+export async function getNotes(...forms: Note['data']['form'][]): Promise<DatedNote[]> {
+  const notes = await getCollection('notes', (note) => forms.includes(note.data.form));
+  return notes.filter(isDated).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+export async function getTopicTitles(note: Note): Promise<string[]> {
+  const topics = await getEntries(note.data.topics);
+  return topics.map((topic) => topic.data.title);
+}
+
+export const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+
+// The opening of the body as plain text: what cards and the meta description
+// show in place of a separate summary field.
+export function opening(note: Note, maxLength = 300): string {
+  const text = (note.body ?? '')
+    .split('\n')
+    .filter((line) => !/^\s*(#|!\[|```|\|)/.test(line))
+    .map((line) => line.replace(/^\s*(>|[-*]|\d+\.)\s+/, ''))
+    .join(' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length <= maxLength ? text : `${text.slice(0, maxLength).replace(/\s+\S*$/, '')}…`;
+}

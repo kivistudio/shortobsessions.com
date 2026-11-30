@@ -18,16 +18,17 @@ import BaseLayout from './BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Wordmark from '../components/Wordmark.astro';
 
-const { frontmatter } = Astro.props;
-const { title } = frontmatter;
-
-// Markdown pages share one layout, so derive which nav item is active from the
-// page title (e.g. "Notes" → "notes", "How?" → "how") rather than hard-coding
-// it per file.
-const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
+// .md pages pass `frontmatter`; Astro pages (note pages) pass the props.
+interface Props {
+  frontmatter?: { title: string };
+  title?: string;
+  description?: string;
+  current?: 'field-notes' | 'journal';
+}
+const { frontmatter, title = frontmatter?.title, description, current } = Astro.props;
 ---
 
-<BaseLayout title={`${title} — Short Obsessions`}>
+<BaseLayout title={`${title} — Short Obsessions`} description={description}>
   <Nav current={current} />
 
   <main class="md">
@@ -58,8 +59,11 @@ const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
     margin: 0 auto;
   }
 
+  /* Element rules style bare Markdown output only; classed elements (note
+     headers, pills) keep their own styles. */
+
   /* h1 — the page title, set as written: big, not heavy. */
-  .md__prose :global(h1) {
+  .md__prose :global(h1:where(:not([class]))) {
     font: var(--text-title);
     color: var(--fg);
     margin: 0 0 var(--s-6);
@@ -67,7 +71,7 @@ const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
 
   /* h2 — section heading, lowercase, full ink. Space ABOVE far exceeds space
      BELOW so each heading binds to the text it leads. */
-  .md__prose :global(h2) {
+  .md__prose :global(h2:where(:not([class]))) {
     font: var(--text-heading);
     text-transform: lowercase;
     color: var(--fg);
@@ -128,17 +132,17 @@ const current = title?.toLowerCase().replace(/[^a-z]/g, '') ?? null;
   }
 
   /* Body rhythm — one blank body line between paragraphs. */
-  .md__prose :global(p) {
+  .md__prose :global(p:where(:not([class]))) {
     margin-bottom: var(--s-6);
   }
 
-  .md__prose :global(ul),
-  .md__prose :global(ol) {
+  .md__prose :global(ul:where(:not([class]))),
+  .md__prose :global(ol:where(:not([class]))) {
     margin: 0 0 var(--s-6);
     padding-left: var(--s-5);
   }
 
-  .md__prose :global(li) {
+  .md__prose :global(li:where(:not([class]))) {
     margin-bottom: var(--s-3);
   }
 

@@ -2,63 +2,37 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// Shop data: species → plate (Atkins's original + NYPL scan) → products.
-// Each product is one Shopify product, made by one maker.
+// Everything is a note: one flat folder, file name = id = slug. The `form`
+// decides the URL and the required fields. Only the forms in use exist here;
+// add one when a note needs it.
 
-const species = defineCollection({
-  loader: glob({ base: './src/content/species', pattern: '*.md' }),
-  schema: z.object({
-    acceptedName: z.string(),
-    authority: z.string(),
-    algaebaseId: z.string(),
-    algaebaseUrl: z.string().url(),
-    commonNames: z.array(z.string()).min(1),
-    group: z.enum(['brown', 'red', 'green']),
-    taxonomicShift: z.string(),
-  }),
-});
+export const stages = ['idea', 'short-obsession', 'artifact', 'abandoned'] as const;
 
-const plates = defineCollection({
-  loader: glob({ base: './src/content/plates', pattern: '*.md' }),
-  schema: z.object({
-    species: reference('species'),
-    atkinsLabel: z.string(),
-    book: z.string(),
-    part: z.string(),
-    // A part's issue year only when a source dates it; otherwise the book's span.
-    partDatePublished: z.string().nullable(),
-    dateDisplay: z.string(),
-    nypl: z.object({
-      imageId: z.string(),
-      uuid: z.string(),
-      itemUrl: z.string().url(),
-      copy: z.string(),
-      rights: z.string().url(),
-      credit: z.string(),
+const shared = {
+  title: z.string(),
+  topics: z.array(reference('notes')).default([]),
+  updated: z.coerce.date().optional(),
+};
+
+const notes = defineCollection({
+  loader: glob({ base: './src/content/notes', pattern: '*.{md,mdx}' }),
+  schema: z.discriminatedUnion('form', [
+    z.object({
+      ...shared,
+      form: z.literal('field-note'),
+      date: z.coerce.date(),
+      stage: z.enum(stages),
     }),
-    auditStem: z.string(),
-  }),
-});
-
-const products = defineCollection({
-  loader: glob({ base: './src/content/products', pattern: '*.md' }),
-  schema: z.object({
-    title: z.string(),
-    plate: reference('plates'),
-    line: z.enum(['poster', 'fine-art-print']),
-    related: z.array(reference('products')),
-    sku: z.string(),
-    size: z.string(),
-    material: z.string(),
-    edition: z.literal('open'),
-    priceGbp: z.number().nullable(),
-    maker: z.object({
-      name: z.enum(['Printful', 'theprintspace']),
-      product: z.string(),
-      partnerProductId: z.string().nullable(),
+    z.object({
+      ...shared,
+      form: z.literal('journal'),
+      date: z.coerce.date(),
     }),
-    shopifyProductId: z.string().nullable(),
-  }),
+    z.object({
+      ...shared,
+      form: z.literal('topic'),
+    }),
+  ]),
 });
 
-export const collections = { species, plates, products };
+export const collections = { notes };

@@ -1,0 +1,75 @@
+---
+/**
+ * The head of a note: where it lives, its title, subjects, stage and dates.
+ * `link` makes the title a link to the note's own page (in the Journal stream).
+ */
+import PageDates from './PageDates.astro';
+import Stage from './Stage.astro';
+import TopicPills from './TopicPills.astro';
+import { getTopicTitles, isoDate, type DatedNote } from '../lib/notes';
+
+interface Props {
+  note: DatedNote;
+  link?: boolean;
+}
+const { note, link = false } = Astro.props;
+const topics = await getTopicTitles(note);
+const view = note.data.form === 'journal' ? { href: '/journal/', label: 'Journal' } : { href: '/field-notes/', label: 'Field notes' };
+const updated = note.data.updated && isoDate(note.data.updated);
+---
+
+<header class="note-header">
+  {!link && (
+    <p class="note-header__trail">
+      <a href={view.href}>{view.label}</a> &gt; {note.data.title}
+    </p>
+  )}
+  {link ? (
+    <h2 class="note-header__title"><a href={`/notes/${note.id}/`}>{note.data.title}</a></h2>
+  ) : (
+    <h1 class="note-header__title">{note.data.title}</h1>
+  )}
+  <div class="note-header__meta">
+    <TopicPills topics={topics} />
+    {'stage' in note.data && <span class="note-header__stage"><Stage stage={note.data.stage} /></span>}
+    <PageDates published={isoDate(note.data.date)} updated={updated} />
+  </div>
+</header>
+
+<style>
+  .note-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    margin-bottom: var(--s-6);
+  }
+
+  .note-header__trail {
+    font: var(--text-small);
+    margin: 0;
+  }
+
+  .note-header__title {
+    font: var(--text-title);
+    margin: 0;
+  }
+
+  /* In the Journal stream the entry sits under the page's own h1. */
+  h2.note-header__title {
+    font: var(--text-heading);
+  }
+
+  .note-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .note-header__meta :global(.page-dates),
+  .note-header__stage {
+    font: var(--text-small);
+    color: var(--fg-dim);
+    margin: 0;
+  }
+</style>

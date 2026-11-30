@@ -1,0 +1,81 @@
+---
+/**
+ * A note as a card (the `note` variant): orange border, the title and the
+ * opening of the body, subject pills, then the quiet stage and date.
+ * The `compact` and `product` variants come with the pages that need them.
+ */
+import Stage from './Stage.astro';
+import TopicPills from './TopicPills.astro';
+import { getTopicTitles, opening, type DatedNote } from '../lib/notes';
+
+interface Props {
+  note: DatedNote;
+}
+const { note } = Astro.props;
+const topics = await getTopicTitles(note);
+const date = note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+---
+
+<article class="card">
+  <a href={`/notes/${note.id}/`} class="card__link">
+    <h2 class="card__title">{note.data.title}</h2>
+    <p class="card__text">{opening(note)}</p>
+  </a>
+  <footer class="card__foot">
+    <TopicPills topics={topics} />
+    <p class="card__meta">
+      {'stage' in note.data ? <Stage stage={note.data.stage} /> : note.data.form} · <time datetime={note.data.date.toISOString()}>{date}</time>
+    </p>
+  </footer>
+</article>
+
+<style>
+  .card {
+    break-inside: avoid;
+    display: inline-block;
+    width: 100%;
+    margin: 0 0 var(--s-6);
+    border: 2px solid var(--accent);
+    background: var(--bg);
+  }
+
+  .card__link {
+    display: block;
+    padding: var(--s-5) var(--s-5) 0;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .card__title {
+    font: var(--text-heading);
+    margin-bottom: var(--s-2);
+  }
+
+  .card__link:hover .card__title,
+  .card__link:focus-visible .card__title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .card__text {
+    font: var(--text-small);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+  }
+
+  .card__foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-4) var(--s-5) var(--s-5);
+  }
+
+  .card__meta {
+    font: var(--text-small);
+    color: var(--fg-dim);
+  }
+</style>
