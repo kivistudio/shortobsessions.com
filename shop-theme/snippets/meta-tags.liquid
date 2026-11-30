@@ -10,8 +10,6 @@
 
   if request.page_type == 'product'
     assign og_type = 'product'
-  elsif request.page_type == 'article'
-    assign og_type = 'article'
   elsif request.page_type == 'password'
     assign og_url = request.origin
   endif
