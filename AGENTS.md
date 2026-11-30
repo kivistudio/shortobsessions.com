@@ -210,8 +210,10 @@ in its own job because `deploy-pages` didn't find the artifact uploaded in the s
 theme was built from; the previous live theme is kept as `rollback-<commit>`), then the
 product and policy sync from the build's `shop-sync.json`, which is moved out of `dist/` so
 it's never public. There are no preview themes: the shop is previewed locally by `astro dev`.
-The shop steps use the `SHOPIFY_ADMIN_API` secret (an Admin API token with `read_themes`,
-`write_themes`, `read_products`, `write_products`, `write_legal_policies`).
+The shop steps use a Dev Dashboard app, which has no permanent token: the job exchanges the
+`SHOPIFY_CLIENT_ID` and `SHOPIFY_ADMIN_API` (the app's client secret) secrets for a 24-hour
+Admin API token. The app needs `read_themes`, `write_themes`, `read_products`,
+`write_products` and `write_legal_policies`.
 
 ## When in doubt
 
