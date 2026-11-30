@@ -205,11 +205,11 @@ GitHub Pages from GitHub Actions (`.github/workflows/deploy.yml`). Keep the
 
 Every push to main deploys everything, in three jobs: `build` (the site), `deploy` (Pages,
 in its own job because `deploy-pages` didn't find the artifact uploaded in the same job), then
-`shop`, which builds again and publishes the theme
+`shop`, which builds again, runs the product and policy sync from the build's
+`shop-sync.json` (moved out of `dist/` so it's never public), then publishes the theme
 (`scripts/shop-theme.mjs publish`, only when the theme files differ from the commit the live
-theme was built from; the previous live theme is kept as `rollback-<commit>`), then the
-product and policy sync from the build's `shop-sync.json`, which is moved out of `dist/` so
-it's never public. There are no preview themes: the shop is previewed locally by `astro dev`.
+theme was built from; the previous live theme is kept as `rollback-<commit>`). The sync goes
+first so the metafields the theme reads are in place when it goes live. There are no preview themes: the shop is previewed locally by `astro dev`.
 The shop steps use a Dev Dashboard app, which has no permanent token: the job exchanges the
 `SHOPIFY_CLIENT_ID` and `SHOPIFY_ADMIN_API` (the app's client secret) secrets for a 24-hour
 Admin API token. The app needs `read_themes`, `write_themes`, `read_products`,
