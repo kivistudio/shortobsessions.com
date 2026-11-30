@@ -1,0 +1,55 @@
+---
+/**
+ * A note's link groups (Grew from, Grew into, Uses, Used in, Related), each a
+ * row of compact cards. Groups with no notes don't show.
+ */
+import Card from './Card.astro';
+import { linkGroups, type Note } from '../lib/notes';
+
+interface Props {
+  note: Note;
+}
+const groups = await linkGroups(Astro.props.note);
+---
+
+{groups.length > 0 && (
+  <div class="link-groups">
+    {groups.map((group) => (
+      <section class="link-group">
+        <h2 class="link-group__label">{group.label}</h2>
+        <ul class="link-group__cards">
+          {group.notes.map((note) => <li><Card note={note} variant="compact" /></li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
+)}
+
+<style>
+  .link-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    margin-top: var(--s-8);
+  }
+
+  .link-group__label {
+    font: var(--text-label-small);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    margin: 0 0 var(--s-3);
+  }
+
+  .link-group__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--s-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .link-group__cards li {
+    margin: 0;
+  }
+</style>

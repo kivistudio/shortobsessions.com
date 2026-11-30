@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { linkTypeIds } from './lib/link-types';
 
 // Everything is a note. Folders are only for whoever edits the files
 // (journal entries sit in journal/, named by date; image notes in images/,
@@ -11,8 +12,17 @@ import { z } from 'astro/zod';
 
 export const stages = ['idea', 'short-obsession', 'artifact', 'abandoned'] as const;
 
+// A link to another note: its id (a plain link, shown under "Related") or
+// `{ to: <id>, as: <link type> }`. Link types live in content/link-types.yaml;
+// an unknown one fails the build.
+const link = z.union([
+  reference('notes'),
+  z.object({ to: reference('notes'), as: z.enum(linkTypeIds) }),
+]);
+
 const shared = {
   topics: z.array(reference('notes')).default([]),
+  related: z.array(link).default([]),
   updated: z.coerce.date().optional(),
 };
 
@@ -22,40 +32,54 @@ const notes = defineCollection({
     pattern: '**/*.{md,mdx}',
     generateId: ({ entry }) => entry.replace(/^.*\//, '').replace(/\.mdx?$/, ''),
   }),
-  schema: ({ image }) => z.discriminatedUnion('form', [
-    z.object({
-      ...shared,
-      title: z.string(),
-      form: z.literal('field-note'),
-      date: z.coerce.date(),
-      stage: z.enum(stages),
-    }),
-    z.object({
-      ...shared,
-      // No title: an entry's date is its heading.
-      form: z.literal('journal'),
-      date: z.coerce.date(),
-    }),
-    z.object({
-      ...shared,
-      // Optional: the page falls back to the caption.
-      title: z.string().optional(),
-      form: z.literal('image'),
-      date: z.coerce.date(),
-      image: z.object({
-        src: image(),
-        // For a screenshot, the text in it.
-        alt: z.string().min(1),
-        // Naming system: subject, place, month year.
-        caption: z.string().optional(),
+  schema: ({ image }) => {
+    const noteImage = z.object({
+      src: image(),
+      // For a screenshot, the text in it.
+      alt: z.string().min(1),
+      // Naming system: subject, place, month year.
+      caption: z.string().optional(),
+    });
+    return z.discriminatedUnion('form', [
+      z.object({
+        ...shared,
+        title: z.string(),
+        form: z.literal('field-note'),
+        date: z.coerce.date(),
+        stage: z.enum(stages),
       }),
-    }),
-    z.object({
-      ...shared,
-      title: z.string(),
-      form: z.literal('topic'),
-    }),
-  ]),
+      z.object({
+        ...shared,
+        // No title: an entry's date is its heading.
+        form: z.literal('journal'),
+        date: z.coerce.date(),
+      }),
+      z.object({
+        ...shared,
+        // Optional: the page falls back to the caption.
+        title: z.string().optional(),
+        form: z.literal('image'),
+        date: z.coerce.date(),
+        image: noteImage,
+      }),
+      z.object({
+        ...shared,
+        title: z.string(),
+        form: z.literal('topic'),
+      }),
+      z.object({
+        ...shared,
+        title: z.string(),
+        // Material, colour, sizes and price are Shopify variant data, not fields.
+        form: z.literal('product'),
+        stage: z.enum(stages),
+        // The product's handle in Shopify. Without one the product isn't in the
+        // shop yet: its cards link nowhere and the sync skips it.
+        shopHandle: z.string().optional(),
+        image: noteImage.optional(),
+      }),
+    ]);
+  },
 });
 
 export const collections = { notes };

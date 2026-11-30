@@ -1,4 +1,5 @@
 import { getCollection, getEntries, type CollectionEntry } from 'astro:content';
+import { linkTypes } from './link-types';
 
 export type Note = CollectionEntry<'notes'>;
 export type DatedNote = Extract<Note, { data: { date: Date } }>;
@@ -44,4 +45,49 @@ export function opening(note: Note, maxLength = 300): string {
     .replace(/\s+/g, ' ')
     .trim();
   return text.length <= maxLength ? text : `${text.slice(0, maxLength).replace(/\s+\S*$/, '')}…`;
+}
+
+export const SITE = 'https://shortobsessions.com';
+export const SHOP = 'https://shop.shortobsessions.com';
+
+// Where a note lives. A product's page is in the shop, never on this site,
+// and a product without a shop handle has nowhere to link to yet.
+export function noteUrl(note: Note): string | null {
+  if (note.data.form === 'product') {
+    return note.data.shopHandle ? `${SHOP}/products/${note.data.shopHandle}` : null;
+  }
+  if (note.data.form === 'topic') return `/topics/${note.id}/`;
+  return `/notes/${note.id}/`;
+}
+
+export interface LinkGroup {
+  label: string;
+  // The schema.org property structured data emits for these links.
+  schema?: string;
+  notes: Note[];
+}
+
+const linksOf = (note: Note) =>
+  note.data.related.map((link) => ('to' in link ? { id: link.to.id, as: link.as } : { id: link.id, as: null }));
+
+// A note's link groups, in link-type order: each type's stored links (Grew
+// from), then the computed inverse (Grew into), then plain links (Related).
+export async function linkGroups(note: Note): Promise<LinkGroup[]> {
+  const all = await getCollection('notes');
+  const byId = new Map(all.map((entry) => [entry.id, entry]));
+  const resolve = (id: string) => {
+    const target = byId.get(id);
+    if (!target) throw new Error(`${note.id} links to "${id}", which isn't a note.`);
+    return target;
+  };
+  const outgoing = (as: string | null) => linksOf(note).filter((link) => link.as === as).map((link) => resolve(link.id));
+  const incoming = (as: string) =>
+    all.filter((other) => linksOf(other).some((link) => link.id === note.id && link.as === as));
+
+  const groups: LinkGroup[] = Object.entries(linkTypes).flatMap(([id, type]) => [
+    { label: type.label, schema: type.schema, notes: outgoing(id) },
+    { label: type.inverse, notes: incoming(id) },
+  ]);
+  groups.push({ label: 'Related', notes: outgoing(null) });
+  return groups.filter((group) => group.notes.length > 0);
 }
