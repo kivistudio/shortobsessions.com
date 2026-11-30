@@ -26,6 +26,20 @@ The content model behind them, and the shop it feeds, is itself a note:
 `src/content/notes/content-model.md` (`/notes/content-model/`). Read it before changing
 notes, their pages or the shop.
 
+## The shop
+
+`shop.shortobsessions.com` is Shopify; this repo owns its theme and its product text.
+
+- **`shop-theme/`** is the theme, built on Shopify's Skeleton theme (no sections, no JSON
+  templates; the theme editor isn't used). The header and card are Liquid snippets that mirror
+  `Card.astro` and the site's header. Its `assets/tokens.css`, `feedleheads.jpg` and `logo.svg`
+  are copied in from the site by `pnpm shop-theme:assets` (gitignored: one source).
+- **Product notes** (`form: product`) are the product's text. `/shop-sync.json`
+  (`src/pages/shop-sync.json.ts`) renders them with their link groups, and
+  `scripts/shop-sync.mjs` writes that to each product's description, SEO and `notes.*`
+  metafields. Shopify owns status, variants, prices, stock and fulfilment.
+- **Link types** live in `src/content/link-types.yaml`.
+
 Built with **Astro** (vanilla output, no React, no client framework). The Anna Atkins reader
 is a single-file vanilla HTML/CSS/JS page (`src/pages/anna-atkins/index.astro`) that imports
 its generated data and serves its images from `public/anna-atkins/`.
@@ -175,6 +189,10 @@ Don't push or open a PR unless asked. Leave unrelated untracked files out of the
 
 GitHub Pages from GitHub Actions (`.github/workflows/deploy.yml`). Keep the workflow's
 `node-version` in sync with `mise.toml`. Repo: `https://github.com/kivistudio/so.london`.
+
+The same workflow pushes `shop-theme/` to the live Shopify theme and, after the site is
+deployed, runs the product sync. Both use the `SHOPIFY_ADMIN_TOKEN` secret (an Admin API
+token with `read_themes`, `write_themes`, `read_products`, `write_products`).
 
 ## When in doubt
 

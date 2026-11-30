@@ -4,6 +4,7 @@
    .card ↔ src/components/Card.astro, .stage ↔ Stage.astro. */
 
 body {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
@@ -12,7 +13,7 @@ body {
 /* The faint fiddleheads behind every page. */
 body::before {
   content: '';
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   background: var(--backdrop) center / cover;
@@ -414,7 +415,8 @@ main :is(p, table, form):not([class]) + * {
   margin-top: var(--s-4);
 }
 
-main a:not([class]) {
+/* :where() keeps this below every component's own link colour. */
+main :where(a:not([class])) {
   color: var(--link);
 }
 
