@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import rehypeExternalLinks from 'rehype-external-links';
 import rehypeSlug from 'rehype-slug';
@@ -11,7 +12,12 @@ export default defineConfig({
   output: 'static',
   build: { format: 'directory' },
   trailingSlash: 'ignore',
-  integrations: [mdx()],
+  integrations: [
+    mdx(),
+    // The catalogue is parked on a noindex page (see AGENTS.md), so it stays
+    // out of the sitemap too.
+    sitemap({ filter: (page) => !page.includes('/anna-atkins/catalog/') }),
+  ],
   markdown: {
     // Astro 7.4 renders Markdown with Sätteri by default; these rehype plugins
     // need the remark/rehype pipeline, so we select it explicitly. MDX inherits
