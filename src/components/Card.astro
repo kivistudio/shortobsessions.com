@@ -3,10 +3,11 @@
  * A note as a card. Two variants of one component:
  *
  *   - `note` (default): orange border, the title and the opening of the body
- *     (an image note shows only its image), subject pills, then the quiet stage
+ *     (an image note shows only its image), subject pills, then the quiet status
  *     and date. Field notes cards.
- *   - `compact`: the same, small, without the stage and date. Margin notes,
- *     and later every link group.
+ *   - `compact`: the same, small, without the status and date. Margin notes
+ *     and every relationship group. A product's compact card shows its image, title
+ *     and status, and links to the shop (or nowhere, before it has a handle).
  *     Built only from inline elements (spans), so it can sit in a <SideNote>
  *     inside a paragraph:
  *
@@ -14,30 +15,38 @@
  *       import Card from '../../../components/Card.astro';
  *       …hypermedia<SideNote><Card note="hypermedia-ai-overview" variant="compact" /></SideNote>…
  *
- * `note` is the note itself or its id (its file name). The `product` variant
- * comes with the shop.
+ * `note` is the note itself or its id (its file name). The shop's `product`
+ * variant lives in the shop theme (shop-theme/snippets/card.liquid).
  */
 import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
-import Stage from './Stage.astro';
+import Status from './Status.astro';
 import TopicPills from './TopicPills.astro';
-import { getTopicTitles, noteTitle, opening, type DatedNote } from '../lib/notes';
+import { getTopicTitles, noteTitle, noteUrl, opening, type Note } from '../lib/notes';
 
 interface Props {
-  note: DatedNote | string;
+  note: Note | string;
   variant?: 'note' | 'compact';
 }
 const { variant = 'note' } = Astro.props;
-const entry = typeof Astro.props.note === 'string' ? await getEntry('notes', Astro.props.note) : Astro.props.note;
-if (!entry || !('date' in entry.data)) {
-  throw new Error(`Card: "${Astro.props.note}" is not a dated note.`);
-}
-const note = entry as DatedNote;
-const topics = await getTopicTitles(note);
-const date = note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-
+const note = typeof Astro.props.note === 'string' ? await getEntry('notes', Astro.props.note) : Astro.props.note;
 const compact = variant === 'compact';
+if (!note) throw new Error(`Card: "${Astro.props.note}" is not a note.`);
+if (!compact && !('date' in note.data)) throw new Error(`Card: "${note.id}" has no date, so it can only be a compact card.`);
+
+const topics = await getTopicTitles(note);
+const href = noteUrl(note);
+const isProduct = note.data.form === 'product';
+const image = note.data.form === 'image' || note.data.form === 'product' ? note.data.image : undefined;
+const date =
+  'date' in note.data
+    ? { iso: note.data.date.toISOString(), short: note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) }
+    : null;
+const status = 'status' in note.data ? note.data.status : null;
+const showMeta = !compact || isProduct;
+
 const Root = compact ? 'span' : 'article';
+const Link = href ? 'a' : 'span';
 const Title = compact ? 'span' : 'h2';
 const Text = compact ? 'span' : 'p';
 const Foot = compact ? 'span' : 'footer';
@@ -47,22 +56,25 @@ const imageSizes = compact ? '360px' : '400px';
 ---
 
 <Root class:list={['card', { 'card--compact': compact }]}>
-  {note.data.form === 'image' ? (
-    <a href={`/notes/${note.id}/`} class="card__image">
-      <Image src={note.data.image.src} alt={note.data.image.alt} widths={imageWidths} sizes={imageSizes} />
-    </a>
-  ) : (
-    <a href={`/notes/${note.id}/`} class="card__link">
-      <Title class="card__title">{noteTitle(note)}</Title>
-      <Text class="card__text">{opening(note)}</Text>
-    </a>
+  {image && (
+    <Link href={href} class="card__image">
+      <Image src={image.src} alt={image.alt} widths={imageWidths} sizes={imageSizes} />
+    </Link>
   )}
-  {(topics.length > 0 || !compact) && (
+  {note.data.form !== 'image' && (
+    <Link href={href} class="card__link">
+      <Title class="card__title">{noteTitle(note)}</Title>
+      {!isProduct && <Text class="card__text">{opening(note)}</Text>}
+    </Link>
+  )}
+  {(topics.length > 0 || showMeta) && (
     <Foot class="card__foot">
       <TopicPills topics={topics} inline={compact} />
-      {!compact && (
+      {showMeta && (
         <Meta class="card__meta">
-          {'stage' in note.data && <><Stage stage={note.data.stage} /> · </>}<time datetime={note.data.date.toISOString()}>{date}</time>
+          {status && <Status status={status} />}
+          {status && date && ' · '}
+          {date && <time datetime={date.iso}>{date.short}</time>}
         </Meta>
       )}
     </Foot>
@@ -147,6 +159,10 @@ const imageSizes = compact ? '360px' : '400px';
   .card--compact .card__link {
     padding: var(--s-3) var(--s-3) 0;
     color: var(--fg);
+  }
+
+  .card--compact .card__link:last-child {
+    padding-bottom: var(--s-3);
   }
 
   .card--compact .card__title {

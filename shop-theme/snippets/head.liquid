@@ -1,0 +1,13 @@
+{% doc %}
+  The document head every layout shares: meta tags, the site's typeface
+  (Jost*, as on shortobsessions.com), its design tokens (copied from the
+  site's src/styles/tokens.css at deploy) and the theme's styles.
+{% enddoc %}
+
+{% render 'meta-tags' %}
+
+<link rel="icon" href="{{ settings.site_url }}/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://indestructibletype.com" crossorigin>
+<link rel="stylesheet" href="https://indestructibletype.com/fonts/Jost.css" type="text/css">
+{{ 'tokens.css' | asset_url | stylesheet_tag }}
+{{ 'theme.css' | asset_url | stylesheet_tag }}

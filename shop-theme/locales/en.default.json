@@ -1,0 +1,38 @@
+{
+  "404": {
+    "title": "Ooops…",
+    "go_back": "Go back"
+  },
+  "password": {
+    "title": "This shop is private",
+    "password": "Password",
+    "enter": "Enter"
+  },
+  "header": {
+    "home": "Short Obsessions, home",
+    "menu": "Site",
+    "about": "About",
+    "field_notes": "Field notes",
+    "journal": "Journal",
+    "shop": "Shop"
+  },
+  "shop": {
+    "title": "Shop"
+  },
+  "product": {
+    "images": "Images",
+    "description": "Description"
+  },
+  "order": {
+    "lead": "Order it in",
+    "or": "or",
+    "for": "for",
+    "from": "from",
+    "buy_now": "Buy now",
+    "buy_variant": "Buy {{ variant }} now",
+    "sold_out": "sold out"
+  },
+  "card": {
+    "subjects": "Subjects"
+  }
+}

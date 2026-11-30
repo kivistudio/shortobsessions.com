@@ -7,6 +7,7 @@ import rehypeExternalLinks from 'rehype-external-links';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import imageNotes from './src/integrations/image-notes.mjs';
+import shopThemeDev from './src/integrations/shop-theme-dev.mjs';
 
 export default defineConfig({
   site: 'https://shortobsessions.com',
@@ -16,12 +17,18 @@ export default defineConfig({
   prerenderConflictBehavior: 'error',
   build: { format: 'directory' },
   trailingSlash: 'ignore',
+  // The local shop theme preview links back to http://localhost:4321, so the
+  // dev server must not drift to another port: fail if 4321 is busy. Astro
+  // has no strict-port option of its own, so it's set on Vite.
+  server: { port: 4321 },
+  vite: { server: { strictPort: true } },
   integrations: [
     mdx(),
     // The catalogue is parked on a noindex page (see AGENTS.md), so it stays
     // out of the sitemap too.
     sitemap({ filter: (page) => !page.includes('/anna-atkins/catalog/') }),
     imageNotes(),
+    shopThemeDev(),
   ],
   markdown: {
     // Astro 7.4 renders Markdown with Sätteri by default; these rehype plugins

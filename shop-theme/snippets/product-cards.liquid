@@ -1,0 +1,11 @@
+{% doc %}
+  Products as `product` cards, two to a row.
+
+  @param {product[]} products - The products to show.
+{% enddoc %}
+
+<ul class="product-cards">
+  {% for product in products %}
+    <li>{% render 'card', variant: 'product', product: product %}</li>
+  {% endfor %}
+</ul>

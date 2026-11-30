@@ -23,8 +23,16 @@ run = "pnpm preview"
 
 [tasks.clean]
 description = "Remove build output and deps"
-run = "rm -rf dist node_modules .astro"
+run = "rm -rf dist node_modules .astro .shop-theme-dev"
 
 [tasks.image-notes]
 description = "Turn images dropped into src/content/notes/images/ into notes"
 run = "pnpm image-notes"
+
+[tasks.shop-sync]
+description = "Write the product and policy notes to Shopify (needs SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN)"
+run = "pnpm shop-sync"
+
+[tasks.shop-theme-assets]
+description = "Copy the site's tokens, backdrop and logo into shop-theme/assets/"
+run = "pnpm shop-theme:assets"

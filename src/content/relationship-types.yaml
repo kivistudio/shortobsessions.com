@@ -1,0 +1,6 @@
+# Relationship types: the optional `as` of a link in a note's `related` list.
+# `label` heads the group on the linking note; `inverse` heads it on the linked
+# note (computed, never stored); `schema` is the schema.org property structured
+# data emits for the link. Adding a type is adding an entry here.
+grew-from: { label: Grew from, inverse: Grew into, schema: isBasedOn }
+uses: { label: Uses, inverse: Used in }

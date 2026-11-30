@@ -1,0 +1,4 @@
+{% block 'container' %}
+  <h1 class="page-title">{{ 'shop.title' | t }}</h1>
+  {% render 'product-cards', products: collections.all.products %}
+{% endblock %}

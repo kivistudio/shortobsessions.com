@@ -1,0 +1,20 @@
+{% doc %}
+  A note's status, shown quietly: teal dots plus the word, as on the site.
+  idea (.) → short obsession (..) → artifact (...), or abandoned (×).
+
+  @param {string} status - 'idea', 'short-obsession', 'artifact' or 'abandoned'.
+{% enddoc %}
+
+{%- liquid
+  case status
+    when 'idea'
+      assign mark = '.'
+    when 'short-obsession'
+      assign mark = '..'
+    when 'artifact'
+      assign mark = '...'
+    when 'abandoned'
+      assign mark = '×'
+  endcase
+-%}
+<span class="status"><span class="status__mark" aria-hidden="true">{{ mark }}</span> {{ status | replace: '-', ' ' }}</span>

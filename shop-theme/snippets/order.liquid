@@ -1,0 +1,39 @@
+{% doc %}
+  How to buy a product, in one line: "Order it in S, M, L, XL or 2XL, for
+  £39.00." Each option is a cart permalink, so it goes straight to checkout
+  (no cart at launch). A product with no options gets a single Buy now.
+
+  @param {product} product - The product to order.
+{% enddoc %}
+
+<p class="order">
+  {%- if product.has_only_default_variant -%}
+    {%- assign variant = product.selected_or_first_available_variant -%}
+    {%- if variant.available -%}
+      <a class="order__option" href="{{ routes.cart_url }}/{{ variant.id }}:1">{{ 'order.buy_now' | t }}</a>
+    {%- else -%}
+      <span class="order__option order__option--sold-out">{{ 'order.sold_out' | t }}</span>
+    {%- endif -%}
+  {%- else -%}
+    {{- 'order.lead' | t }}
+    {% for variant in product.variants -%}
+      {%- unless forloop.first -%}
+        {%- if forloop.last %} {{ 'order.or' | t }} {% else %}, {% endif -%}
+      {%- endunless -%}
+      {%- if variant.available -%}
+        <a class="order__option" href="{{ routes.cart_url }}/{{ variant.id }}:1" aria-label="{{ 'order.buy_variant' | t: variant: variant.title }}">
+          {{- variant.title -}}
+        </a>
+      {%- else -%}
+        <span class="order__option order__option--sold-out">
+          {{- variant.title }} <span class="visually-hidden">({{ 'order.sold_out' | t }})</span>
+        </span>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  ,
+  {% if product.price_varies -%}
+    {{ 'order.from' | t }}
+  {% endif -%}
+  {{ 'order.for' | t }} {{ product.price_min | money }}.
+</p>

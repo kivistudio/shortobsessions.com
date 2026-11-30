@@ -1,0 +1,62 @@
+{%- liquid
+  assign status = product.metafields.notes.status.value
+  assign relationship_groups = product.metafields.notes.relationship_groups.value
+-%}
+
+{% block 'container' %}
+  <div class="product">
+    <section class="product__images" aria-label="{{ 'product.images' | t }}">
+      {% for image in product.images %}
+        {%- if forloop.first -%}
+          {{ image | image_url: width: 1600 | image_tag: widths: '600, 1000, 1600', sizes: '(min-width: 900px) 50vw, 100vw' }}
+        {%- else -%}
+          {{ image | image_url: width: 1600 | image_tag: widths: '600, 1000, 1600', sizes: '(min-width: 900px) 50vw, 100vw', loading: 'lazy' }}
+        {%- endif -%}
+      {% endfor %}
+    </section>
+
+    <section class="product__info" aria-labelledby="product-title">
+      <div>
+        <h1 id="product-title" class="product__title">{{ product.title }}</h1>
+        <p class="product__meta">
+          {%- if status %}{% render 'status', status: status %}{% endif -%}
+          {%- if status and product.type != blank %} · {% endif -%}
+          {{- product.type -}}
+        </p>
+      </div>
+
+      {%- if product.description != blank -%}
+        <details class="product__section" open>
+          <summary class="product__summary">{{ 'product.description' | t }}</summary>
+          {%- comment -%}
+            The sync writes the site's links with its production address; these point them at
+            settings.site_url (the local site in development) and keep shop links in this shop.
+          {%- endcomment -%}
+          {%- assign site_href = 'href="' | append: settings.site_url -%}
+          <div class="product__description">
+            {{- product.description | replace: 'href="https://shortobsessions.com', site_href | replace: 'href="https://shop.shortobsessions.com', 'href="' -}}
+          </div>
+        </details>
+      {%- endif -%}
+
+      {% render 'order', product: product %}
+    </section>
+  </div>
+{% endblock %}
+
+{% if relationship_groups.size > 0 %}
+  {% block 'container' %}
+    <div class="relationship-groups">
+      {% for group in relationship_groups %}
+        <section class="relationship-group">
+          <h2 class="label">{{ group.label | escape }}</h2>
+          <ul class="relationship-group__cards">
+            {% for card in group.cards %}
+              <li>{% render 'card', variant: 'compact', card: card %}</li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+    </div>
+  {% endblock %}
+{% endif %}

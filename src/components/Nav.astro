@@ -10,6 +10,8 @@
 interface Props {
   current?: 'about' | 'field-notes' | 'journal' | null;
 }
+import { SHOP } from '../lib/notes';
+
 const { current = null } = Astro.props;
 ---
 
@@ -24,7 +26,7 @@ const { current = null } = Astro.props;
   <a href="/journal/" class="nav__link" aria-current={current === 'journal' ? 'page' : null}>
     Journal
   </a>
-  <a href="https://shop.shortobsessions.com/" class="nav__link">
+  <a href={`${SHOP}/`} class="nav__link">
     Shop
   </a>
 </nav>

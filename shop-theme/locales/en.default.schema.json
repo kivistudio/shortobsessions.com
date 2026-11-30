@@ -1,0 +1,15 @@
+{
+  "general": {
+    "container": "Container"
+  },
+  "labels": {
+    "alignment": "Alignment"
+  },
+  "options": {
+    "alignment": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    }
+  }
+}

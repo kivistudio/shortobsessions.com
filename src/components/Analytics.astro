@@ -3,7 +3,7 @@
 // sessionStorage; PostHog hashes visitor identity server-side. Requires
 // "Cookieless server hash mode" turned on in the PostHog project settings.
 // Untracked unless PUBLIC_POSTHOG_KEY is set at build (GH Actions secret
-// POSTHOG_KEY in deploy.yml), so local dev stays out of the data.
+// POSTHOG_KEY in deploy-website.yml), so local dev stays out of the data.
 ---
 <script>
   const key = import.meta.env.PUBLIC_POSTHOG_KEY;
