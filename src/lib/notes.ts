@@ -21,6 +21,10 @@ export const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 // show in place of a separate summary field.
 export function opening(note: Note, maxLength = 300): string {
   const text = (note.body ?? '')
+    // MDX: drop import/export statements and components with what they wrap.
+    .replace(/^(import|export) [\s\S]*?(;|\n\);?)\s*$/gm, '')
+    .replace(/<([A-Z]\w*)[^>]*>[\s\S]*?<\/\1>|<[A-Z][^>]*\/>/g, '')
+    .replace(/<[^>]+>/g, '')
     .split('\n')
     .filter((line) => !/^\s*(#|!\[|```|\|)/.test(line))
     .map((line) => line.replace(/^\s*(>|[-*]|\d+\.)\s+/, ''))

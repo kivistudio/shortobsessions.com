@@ -1,31 +1,20 @@
 ---
 /**
- * Layout for plain-markdown "dump" pages that live directly in src/pages/ as
- * .md files. A markdown file becomes a route on its own; it just has no chrome
- * or type styling, so it points here via frontmatter:
- *
- *   ---
- *   layout: ../layouts/MarkdownPage.astro
- *   title: Inspirations
- *   ---
- *
- * The markdown body renders into <slot />. Because that HTML is bare
- * (<h1>, <h2>, <p>, <ul>, <a> — no BEM classes), the styles below target
- * elements directly. This mirrors the type scale in about.astro so markdown
- * pages read the same, without touching about.astro itself.
+ * Layout for pages of rendered Markdown: notes and the Journal. Their body
+ * renders into <slot />. Because that HTML is bare (<h1>, <h2>, <p>, <ul>,
+ * <a> — no BEM classes), the styles below target elements directly. This
+ * mirrors the type scale in about.astro so these pages read the same.
  */
 import BaseLayout from './BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Wordmark from '../components/Wordmark.astro';
 
-// .md pages pass `frontmatter`; Astro pages (note pages) pass the props.
 interface Props {
-  frontmatter?: { title: string };
-  title?: string;
+  title: string;
   description?: string;
   current?: 'field-notes' | 'journal';
 }
-const { frontmatter, title = frontmatter?.title, description, current } = Astro.props;
+const { title, description, current } = Astro.props;
 ---
 
 <BaseLayout title={`${title} — Short Obsessions`} description={description}>

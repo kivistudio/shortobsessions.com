@@ -12,13 +12,15 @@
  *
  * It's a plain in-page anchor to the note's id, so :target reveals + flashes the
  * note (see SideNote.astro) and the browser scrolls to it — no JavaScript. The
- * `for` value must match the target <SideNote>'s `id`.
+ * `for` value must match the target <SideNote>'s `id`. When that note lives in
+ * another note, pass its id as `note` and the anchor opens it there.
  */
-const { for: forId } = Astro.props;
+const { for: forId, note } = Astro.props;
 const target = `sn-${forId}-note`;
+const href = note ? `/notes/${note}/#${target}` : `#${target}`;
 ---
 
-<a href={`#${target}`} class="sidenote-ref"
+<a href={href} class="sidenote-ref"
   ><span class="sr-only">See note</span><span aria-hidden="true">*</span></a
 >
 

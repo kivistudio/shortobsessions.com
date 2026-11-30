@@ -22,7 +22,7 @@ Skeleton theme in `shop-theme/` + CI deploy (Header and Card as Liquid snippets)
 
 **Slice 3 — the rest**
 
-Migrate How?, Notes, Inspirations, About into notes and links; redirects; topic pages; filters; journeys; JSON-LD, `.md` copies, `llms.txt`.
+Migrate About into a note; link notes; topic pages; filters; journeys; JSON-LD, `.md` copies, `llms.txt`.
 Update the design system
 
 ![Design: the Field notes view, cards with orange borders, subject pills and a quiet stage on each](../../assets/notes/design-field-notes-cards.png)

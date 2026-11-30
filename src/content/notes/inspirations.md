@@ -1,9 +1,10 @@
 ---
-layout: ../layouts/MarkdownPage.astro
 title: Inspirations
+form: field-note
+date: 2026-09-08
+updated: 2026-11-28
+stage: artifact
 ---
-
-# Inspirations
 
 A running list of rabbit holes, places, and people that shape _short obsessions_.
 

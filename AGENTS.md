@@ -14,8 +14,6 @@ static site: an umbrella shell plus self-contained obsession "parts", each its o
 - **`/field-notes/`** — the garden: field notes as cards.
 - **`/journal/`** — the stream: full journal entries, newest first, in numbered pages.
 - **`/notes/<slug>/`** — every note's own page.
-- **`/notes/`**, **`/inspirations/`**, **`/how/`** — the older pages, off the menu until they
-  are migrated into notes.
 
 Notes are one content collection (`src/content/notes/`, schema in `src/content.config.ts`).
 The content model behind them, and the shop it feeds, is itself a note:
@@ -108,10 +106,10 @@ After changing the reader, open it in a desktop browser and flip through a Part.
 - **The site name in prose is _short obsessions_** — lowercase, italic (`_short obsessions_`
   in Markdown, `<i class="about__name">` on the About page). Plain-text slots that can't carry
   italics (`<title>`, `aria-label`, `.sr-only`, code comments) keep "Short Obsessions". The
-  phrase as a generic term or quoted search query ("short obsessions" in `/notes/`) is not the
+  phrase as a generic term or quoted search query ("short obsessions" in the Hyperfocus note) is not the
   name and stays plain.
-- **Every article carries its dates.** Any page or post of prose (About, a `/notes/` or
-  `/how/` entry, a blog post) shows when it was published. When its content changes, set
+- **Every article carries its dates.** Any page of prose (About, a note) shows when it
+  was published. When its content changes, set
   its "Last updated on" date to that day (`<PageDates>` on pages, `updated` on notes). Fixing
   typos or markup alone isn't an update.
 - **Outbound links never use `rel="noreferrer"`** (nor `referrerpolicy="no-referrer"` or a
