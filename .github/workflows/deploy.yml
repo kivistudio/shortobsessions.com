@@ -87,6 +87,14 @@ jobs:
           CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.SHOPIFY_ADMIN_API }}
 
+      # Before the theme, so the metafields the new theme reads (notes.policies,
+      # notes.relationship_groups) are already there when it goes live.
+      # See scripts/shop-sync.mjs.
+      - name: Sync the product and policy notes
+        run: node scripts/shop-sync.mjs "$RUNNER_TEMP/shop-sync.json"
+        env:
+          SHOPIFY_ADMIN_TOKEN: ${{ env.SHOPIFY_TOKEN }}
+
       # See scripts/shop-theme.mjs. The theme editor isn't used: this repo is
       # the theme's source of truth.
       - name: Publish the shop theme
@@ -96,9 +104,3 @@ jobs:
           # An Admin API token with the write_themes scope works as the CLI's
           # theme password.
           SHOPIFY_CLI_THEME_TOKEN: ${{ env.SHOPIFY_TOKEN }}
-
-      # See scripts/shop-sync.mjs.
-      - name: Sync the product and policy notes
-        run: node scripts/shop-sync.mjs "$RUNNER_TEMP/shop-sync.json"
-        env:
-          SHOPIFY_ADMIN_TOKEN: ${{ env.SHOPIFY_TOKEN }}
