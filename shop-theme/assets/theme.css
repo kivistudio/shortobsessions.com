@@ -404,7 +404,7 @@ a.card__link:focus-visible .card__title {
   list-style: none;
 }
 
-/* ── Skeleton's plain templates (cart, search, pages, blog) ── */
+/* ── Skeleton's plain templates (cart, pages, collections) ── */
 
 main h1:not([class]) {
   font: var(--text-heading);
