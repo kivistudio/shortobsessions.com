@@ -203,7 +203,9 @@ GitHub Pages from GitHub Actions (`.github/workflows/deploy.yml`). Keep the
 `node-version` of every workflow in `.github/workflows/` in sync with `mise.toml`. Repo:
 `https://github.com/kivistudio/so.london`.
 
-Every push to main deploys everything in one job: the site, then the theme
+Every push to main deploys everything, in three jobs: `build` (the site), `deploy` (Pages,
+in its own job because `deploy-pages` didn't find the artifact uploaded in the same job), then
+`shop`, which builds again and publishes the theme
 (`scripts/shop-theme.mjs publish`, only when the theme files differ from the commit the live
 theme was built from; the previous live theme is kept as `rollback-<commit>`), then the
 product and policy sync from the build's `shop-sync.json`, which is moved out of `dist/` so
