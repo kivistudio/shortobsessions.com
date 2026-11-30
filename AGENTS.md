@@ -16,6 +16,8 @@ static site: an umbrella shell plus self-contained obsession "parts", each its o
 - **`/notes/<slug>/`** — every note's own page.
 
 Notes are one content collection (`src/content/notes/`, schema in `src/content.config.ts`).
+Journal entries sit in `src/content/notes/journal/`, one file per entry, named by date
+(`2026-11-30.md`). A note's id and URL are its file name, whatever its folder.
 The content model behind them, and the shop it feeds, is itself a note:
 `src/content/notes/content-model.md` (`/notes/content-model/`). Read it before changing
 notes, their pages or the shop.

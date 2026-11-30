@@ -14,13 +14,13 @@ topics: [specs, ai-generated]
 
 ## One collection: `notes`
 
-One flat folder of notes, and one of their images. File name = id = slug. No subfolders (moving a file would change its id and break links).
+One folder of notes, and one of their images. Subfolders are allowed and only help whoever edits the files: journal entries sit in their own folder, each file named by its date. File name = id = slug, whatever the folder, so moving a file never breaks a link; file names must be unique across folders.
 
 Shared fields (every form):
 
 | Field     | Notes                                                                                                                                                                                                                                                                                                                                                     |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`   | Required except on `image` notes.                                                                                                                                                                                                                                                                                                                         |
+| `title`   | Required except on `image` and `journal` notes.                                                                                                                                                                                                                                                                                                           |
 | `form`    | `field-note` · `journal` · `image` · `link` · `topic` · `product`                                                                                                                                                                                                                                                                                         |
 | `topics`  | References to notes with `form: topic`. Shown as the subject pills (teal).                                                                                                                                                                                                                                                                                |
 | `related` | Links to other notes. Each entry is a note id (a plain link) or `{ to: <id>, as: <link type> }` (a typed link). See **Links** below.                                                                                                                                                                                                                      |
@@ -33,7 +33,7 @@ Per form:
 | `form`       | Extra fields                                                                                                              | URL                                                                          |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `field-note` | `date` (required), `stage` (required)                                                                                     | `/notes/<slug>/`                                                             |
-| `journal`    | `date` (required)                                                                                                         | `/notes/<slug>/`                                                             |
+| `journal`    | `date` (required). No title: the date is its heading.                                                                     | `/notes/<slug>/`                                                             |
 | `image`      | `image` (required). Title optional: the page falls back to the caption. No stage.                                         | `/notes/<slug>/`                                                             |
 | `link`       | `url` (required, an external page). The card shows the site name and page title, plus your note if any. No stage.         | `/notes/<slug>/`                                                             |
 | `topic`      | —                                                                                                                         | `/topics/<slug>/`                                                            |

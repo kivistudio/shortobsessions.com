@@ -6,7 +6,7 @@
  */
 import Stage from './Stage.astro';
 import TopicPills from './TopicPills.astro';
-import { getTopicTitles, opening, type DatedNote } from '../lib/notes';
+import { getTopicTitles, noteTitle, opening, type DatedNote } from '../lib/notes';
 
 interface Props {
   note: DatedNote;
@@ -18,7 +18,7 @@ const date = note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month:
 
 <article class="card">
   <a href={`/notes/${note.id}/`} class="card__link">
-    <h2 class="card__title">{note.data.title}</h2>
+    <h2 class="card__title">{noteTitle(note)}</h2>
     <p class="card__text">{opening(note)}</p>
   </a>
   <footer class="card__foot">

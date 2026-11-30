@@ -12,8 +12,14 @@ export async function getNotes(...forms: Note['data']['form'][]): Promise<DatedN
 
 export async function getTopicTitles(note: Note): Promise<string[]> {
   const topics = await getEntries(note.data.topics);
-  return topics.map((topic) => topic.data.title);
+  return topics.map(noteTitle);
 }
+
+export const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+// Journal entries have no title: their date is their heading.
+export const noteTitle = (note: Note) => ('title' in note.data ? note.data.title : formatDate(note.data.date));
 
 export const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 

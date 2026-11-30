@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import MarkdownPage from '../../layouts/MarkdownPage.astro';
 import NoteHeader from '../../components/NoteHeader.astro';
-import { getNotes, opening, type DatedNote } from '../../lib/notes';
+import { getNotes, noteTitle, opening, type DatedNote } from '../../lib/notes';
 
 export async function getStaticPaths() {
   const notes = await getNotes('field-note', 'journal');
@@ -14,7 +14,7 @@ const { Content } = await render(note);
 const view = note.data.form === 'journal' ? 'journal' : 'field-notes';
 ---
 
-<MarkdownPage title={note.data.title} description={opening(note, 160)} current={view}>
+<MarkdownPage title={noteTitle(note)} description={opening(note, 160)} current={view}>
   <NoteHeader note={note} />
   <Content />
 </MarkdownPage>

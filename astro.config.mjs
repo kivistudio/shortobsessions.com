@@ -10,6 +10,9 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 export default defineConfig({
   site: 'https://shortobsessions.com',
   output: 'static',
+  // Two notes with the same file name (in different folders) would share a URL:
+  // fail the build instead of warning.
+  prerenderConflictBehavior: 'error',
   build: { format: 'directory' },
   trailingSlash: 'ignore',
   integrations: [
