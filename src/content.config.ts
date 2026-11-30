@@ -12,13 +12,10 @@ import { linkTypeIds } from './lib/link-types';
 
 export const stages = ['idea', 'short-obsession', 'artifact', 'abandoned'] as const;
 
-// A link to another note: its id (a plain link, shown under "Related") or
-// `{ to: <id>, as: <link type> }`. Link types live in content/link-types.yaml;
-// an unknown one fails the build.
-const link = z.union([
-  reference('notes'),
-  z.object({ to: reference('notes'), as: z.enum(linkTypeIds) }),
-]);
+// A link to another note: `{ to: <id>, as: <link type> }`. `as` is optional;
+// a link without one is shown under "Related". Link types live in
+// content/link-types.yaml; an unknown one, or an unknown key, fails the build.
+const link = z.object({ to: reference('notes'), as: z.enum(linkTypeIds).optional() }).strict();
 
 const shared = {
   topics: z.array(reference('notes')).default([]),

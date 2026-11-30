@@ -67,11 +67,10 @@ export interface LinkGroup {
   notes: Note[];
 }
 
-const linksOf = (note: Note) =>
-  note.data.related.map((link) => ('to' in link ? { id: link.to.id, as: link.as } : { id: link.id, as: null }));
+const linksOf = (note: Note) => note.data.related.map((link) => ({ id: link.to.id, as: link.as ?? null }));
 
 // A note's link groups, in link-type order: each type's stored links (Grew
-// from), then the computed inverse (Grew into), then plain links (Related).
+// from), then the computed inverse (Grew into), then links without a type (Related).
 export async function linkGroups(note: Note): Promise<LinkGroup[]> {
   const all = await getCollection('notes');
   const byId = new Map(all.map((entry) => [entry.id, entry]));

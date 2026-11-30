@@ -7,7 +7,7 @@ image:
   src: ../../assets/notes/ai-overview-tee.jpg
   alt: Black oversized T-shirt with the AI Overview printed on the chest
 related:
-  - hyperfocus
+  - { to: hyperfocus }
 ---
 
 Cool oversized tee Inspired by a screenshot of Google's AI Overview for "short obsessions". Ask Google whether your short obsessions (or hyperfixations) are normal and it answers with ADHD, hyperfocus and a dopamine rush, quoting the voices of redditors, in particular the members of r/Healthygamergg. Today's psychology experts.

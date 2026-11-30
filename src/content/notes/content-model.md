@@ -23,7 +23,7 @@ Shared fields (every form):
 | `title`   | Required except on `image` and `journal` notes.                                                                                                                                                                                                                                                                                                                 |
 | `form`    | `field-note` · `journal` · `image` · `link` · `topic` · `product`                                                                                                                                                                                                                                                                                               |
 | `topics`  | References to notes with `form: topic`. Shown as the subject pills (teal).                                                                                                                                                                                                                                                                                      |
-| `related` | Links to other notes. Each entry is a note id (a plain link) or `{ to: <id>, as: <link type> }` (a typed link). See **Links** below.                                                                                                                                                                                                                            |
+| `related` | Links to other notes. Each entry is `{ to: <id>, as: <link type> }`; `as` is optional, and a link without it is shown under "Related". See **Links** below.                                                                                                                                                                                                                            |
 | `updated` | Optional. Set when a note grows or changes stage.                                                                                                                                                                                                                                                                                                               |
 | `image`   | Optional: `src` (a file in the notes' image folder, Astro `image()`), `alt` (required; for screenshots, the text in the screenshot), `caption` (optional, naming system: subject, place, month year). One per note; more images go in the body. Also the product image on cards. An image note's card shows only the image; the note page shows it as a figure. |
 | body      | Required except on `image` and `link` notes. Its opening is what cards, the meta description, search snippets and `llms.txt` use; there is no separate summary field. **Every note has its own page**, even an idea that is only an /image or a summary (its page shows that, plus its links). Cards show the opening of the body, or the image.                |
@@ -56,7 +56,7 @@ related:
   - { to: google-defines-short-obsessions, as: grew-from }
   - { to: printful, as: uses }
   - { to: jost, as: uses }
-  - hyperfocus # plain link, shown under "Related"
+  - { to: hyperfocus } # no type: shown under "Related"
 ```
 
 **Link types** live in one data file, not in code. Adding a type is adding an entry; nothing else changes.
