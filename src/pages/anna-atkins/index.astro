@@ -1,6 +1,8 @@
 ---
+import '../../styles/tokens.css';
 import volumesData from '../../../public/anna-atkins/volumes.json';
 import Wordmark from '../../components/Wordmark.astro';
+import Nav from '../../components/Nav.astro';
 import Analytics from '../../components/Analytics.astro';
 import SideNote from '../../components/SideNote.astro';
 import Email from '../../components/Email.astro';
@@ -31,7 +33,7 @@ const showBuy = false;
 
 <link rel="stylesheet" href="https://indestructibletype.com/fonts/Jost.css" type="text/css" charset="utf-8" />
 <Analytics />
-<style is:global is:inline>
+<style is:global>
 
 /* ============================================================
    CYANOTYPE — Photographs of British Algae
@@ -39,46 +41,28 @@ const showBuy = false;
    ============================================================ */
 
 :root {
-  --night:        #07142B;  /* deepest cyanotype night */
-  --night-warm:   #0F2247;  /* the colour of the cyanotype itself */
-  --night-line:   #1B3568;  /* a subtle border in the dark */
-  --paper:        #ECE2C6;  /* aged ivory */
-  --paper-warm:   #E0D2AE;  /* deeper paper */
-  --ink:          #15110A;  /* warm black */
-  --ink-soft:     #4A3F2A;  /* faded ink */
-  --brass:        #B88B3D;  /* aged brass */
-  --brass-dim:    #6E5421;
-  --cream:        #DBD0B3;  /* text on dark */
-  --cream-dim:    #9C8E72;
+  /* Only what differs from tokens.css. Page-specific values carry an atkins-
+     prefix so shared components (the Wordmark, SideNote) keep the shared ones. */
+  --atkins-night:      #07142B;  /* deepest cyanotype night */
+  --atkins-night-warm: #0F2247;  /* the colour of the cyanotype itself */
+  --atkins-night-line: #1B3568;  /* a subtle border in the dark */
+  --atkins-paper:      #ECE2C6;  /* aged ivory */
+  --atkins-ink:        #15110A;  /* warm black */
+  --atkins-brass:      #B88B3D;  /* aged brass */
+  --atkins-cream:      #DBD0B3;  /* text on dark */
+  --atkins-cream-dim:  #9C8E72;
 
-  --cv-red:       #C23832;  /* Short Obsessions token, for the SideNote asterisk */
-
-  --sans: 'Jost', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-/* Visually hidden but available to screen readers (as in tokens.css). */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  /* Shared roles, pointed at this page's night and at their over-video
+     values, because the page is dark. */
+  --bg:          var(--atkins-night);
+  --fg:          var(--atkins-cream);
+  --fg-dim:      var(--atkins-cream-dim);
+  --accent-2:    var(--cv-teal);
+  --note-marker: var(--red-light);
 }
 
 html, body {
-  background: var(--night);
-  color: var(--cream);
-  font-family: var(--sans);
-  font-size: 18px;
   line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 /* Film-grain noise & cyanotype texture */
@@ -118,47 +102,18 @@ body::after {
   align-items: end;
 }
 
-/* Top-right navigation menu, white letters, hairline-thin uppercase. */
-.hero__menu {
-  position: absolute;
-  top: 4vh; right: 8vw;
-  display: flex; gap: 2.6em;
-  font-family: var(--sans);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  z-index: 3;
-}
-.hero__menu a {
-  color: #fff;
-  text-decoration: none;
-  position: relative;
-  padding-bottom: 4px;
-  transition: opacity 200ms ease;
-}
-.hero__menu a::after {
-  content: '';
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 1px;
-  background: #fff;
-  opacity: 0;
-  transform: scaleX(0.4);
-  transform-origin: left;
-  transition: opacity 220ms ease, transform 320ms cubic-bezier(.16,.84,.44,1);
-}
-.hero__menu a:hover::after { opacity: 0.9; transform: scaleX(1); }
-.hero__menu-off { color: #fff; opacity: 0.45; cursor: default; padding-bottom: 4px; }
+/* The Buy link while prints aren't live. */
+.nav__link--off { color: var(--fg-dim); cursor: default; }
 
 .hero__title-block { max-width: 56ch; }
 
 .hero__title {
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-weight: 300;
   font-size: clamp(48px, 7.4vw, 124px);
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--paper);
+  color: var(--atkins-paper);
   margin-bottom: 0.5em;
 }
 .hero__title .small {
@@ -168,7 +123,7 @@ body::after {
   white-space: nowrap;
   text-transform: uppercase;
   font-weight: 400;
-  color: var(--cream-dim);
+  color: var(--atkins-cream-dim);
   margin-top: 0.9em;
 }
 .hero__title .sub {
@@ -190,11 +145,11 @@ body::after {
 .hero__title > span.line:nth-child(5) { animation-delay: 0.85s; }
 
 .hero__byline {
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-style: normal;
   font-size: 22px;
   line-height: 1.4;
-  color: var(--cream);
+  color: var(--atkins-cream);
   max-width: 40ch;
   margin-top: 2em;
   opacity: 0;
@@ -211,17 +166,20 @@ body::after {
   flex-direction: column;
   align-items: center;
   gap: 44px;
+  /* The shelf sits under the stacked menu (~165px tall) in the right column,
+     so keep it clear of the menu on short screens. */
+  margin-top: 200px;
   opacity: 0;
   animation: fadeUp 2s 0.7s forwards;
 }
 .shelf-hint {
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-style: normal;
   font-size: 14px;
-  color: var(--cream-dim);
+  color: var(--atkins-cream-dim);
 }
 .shelf-hint::before, .shelf-hint::after {
-  content: '·'; margin: 0 0.6em; color: var(--brass);
+  content: '·'; margin: 0 0.6em; color: var(--atkins-brass);
 }
 
 .shelf {
@@ -261,7 +219,7 @@ body::after {
   position: relative;
   width: 100%;
   aspect-ratio: 100 / 150;
-  background: #0f2247;
+  background: var(--atkins-night-warm);
   box-shadow:
     inset 0 0 0 1px rgba(0,0,0,0.5),
     -10px 14px 30px rgba(0,0,0,0.55),
@@ -291,7 +249,7 @@ body::after {
   position: absolute;
   top: 28%; left: 14%;
   width: 78%;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-style: normal;
   text-align: center;
   color: rgba(236,226,198,0.92);
@@ -306,7 +264,7 @@ body::after {
   line-height: 1;
 }
 .book__plate .word {
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-style: normal;
   font-size: 6.5px;
   letter-spacing: 0.12em;
@@ -315,7 +273,7 @@ body::after {
   opacity: 0.7;
 }
 .book__plate .variant {
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-style: normal;
   font-size: 6.5px;
   margin-top: 3px;
@@ -326,15 +284,15 @@ body::after {
   margin-top: 12px;
   margin-inline: -10px;
   text-align: center;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 8px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--cream-dim);
+  color: var(--atkins-cream-dim);
 }
 .book__caption strong {
   display: block;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-weight: 400;
   font-style: normal;
   font-size: 11.5px;
@@ -343,7 +301,7 @@ body::after {
   white-space: nowrap;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--cream);
+  color: var(--atkins-cream);
   margin-bottom: 3px;
 }
 
@@ -358,7 +316,7 @@ dialog.reader {
   max-height: 100vh;
   width: 100vw;
   height: 100vh;
-  color: var(--cream);
+  color: var(--atkins-cream);
   /* Page-flip 3D transforms extend the rotating leaf into off-screen space
      for the duration of the animation — without overflow:hidden the browser
      briefly grows the page and a scrollbar flashes in. */
@@ -383,32 +341,32 @@ dialog.reader::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--cream-dim);
+  color: var(--atkins-cream-dim);
 }
 .reader__head .vol {
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-style: normal;
   font-size: 28px;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--paper);
+  color: var(--atkins-paper);
   font-weight: 400;
 }
-.reader__head .vol em { color: var(--brass); font-style: normal; }
+.reader__head .vol em { color: var(--atkins-brass); font-style: normal; }
 .reader__head .vol__note {
   display: block;
   max-width: 60ch;
   margin-top: 4px;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.35;
-  color: var(--cream-dim);
+  color: var(--atkins-cream-dim);
 }
-.reader__counter { min-width: 9ch; text-align: left; color: var(--cream); }
+.reader__counter { min-width: 9ch; text-align: left; color: var(--atkins-cream); }
 
 .reader__jump-form {
   display: inline-flex;
@@ -416,7 +374,7 @@ dialog.reader::backdrop {
   gap: 12px;
   font-family: inherit; font-size: 11px;
   letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--cream-dim);
+  color: var(--atkins-cream-dim);
 }
 .reader__jump-form label {
   letter-spacing: 0.12em;
@@ -425,8 +383,8 @@ dialog.reader::backdrop {
   width: 7ch;
   background: transparent;
   border: 1px solid rgba(219,208,179,0.22);
-  color: var(--paper);
-  font-family: var(--sans);
+  color: var(--atkins-paper);
+  font-family: var(--font-sans);
   font-style: normal;
   font-size: 16px;
   text-align: center;
@@ -441,18 +399,18 @@ dialog.reader::backdrop {
 }
 .reader__jump-form input[type="number"]:focus {
   outline: none;
-  border-color: var(--brass);
+  border-color: var(--atkins-brass);
   background: rgba(255,255,255,0.04);
 }
 
 .reader__close {
-  background: transparent; border: 1px solid rgba(219,208,179,0.3); color: var(--cream);
+  background: transparent; border: 1px solid rgba(219,208,179,0.3); color: var(--atkins-cream);
   padding: 8px 18px; cursor: pointer;
   font-family: inherit; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
   border-radius: 999px;
   transition: 200ms ease;
 }
-.reader__close:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.reader__close:hover { background: var(--atkins-paper); color: var(--atkins-ink); border-color: var(--atkins-paper); }
 
 /* Page spread (the open book) */
 .reader__book {
@@ -503,7 +461,7 @@ html.reader-open body {
 
 .spread__page {
   position: relative;
-  background: var(--paper);
+  background: var(--atkins-paper);
   overflow: hidden;
   box-shadow:
     inset 0 0 60px rgba(0,0,0,0.18),
@@ -519,7 +477,7 @@ html.reader-open body {
   inset: 0;
   width: 100%; height: 100%;
   object-fit: contain;
-  background: var(--paper);
+  background: var(--atkins-paper);
   display: block;
 }
 .spread__page.left  { border-radius: 4px 0 0 4px; }
@@ -543,7 +501,7 @@ html.reader-open body {
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  background: var(--paper);
+  background: var(--atkins-paper);
   overflow: hidden;
   box-shadow: inset 0 0 60px rgba(0,0,0,0.18);
 }
@@ -579,27 +537,27 @@ html.reader-open body {
   align-items: center;
   justify-content: center;
   gap: 30px;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--cream-dim);
+  color: var(--atkins-cream-dim);
 }
 .reader__nav button {
-  background: transparent; border: 1px solid rgba(219,208,179,0.3); color: var(--cream);
+  background: transparent; border: 1px solid rgba(219,208,179,0.3); color: var(--atkins-cream);
   padding: 10px 22px; cursor: pointer;
   font-family: inherit; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
   border-radius: 999px; transition: 200ms ease;
 }
-.reader__nav button:hover:not(:disabled) { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.reader__nav button:hover:not(:disabled) { background: var(--atkins-paper); color: var(--atkins-ink); border-color: var(--atkins-paper); }
 .reader__nav button:disabled { opacity: 0.3; cursor: not-allowed; }
 
 .reader__caption {
   text-align: left;
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-style: normal;
   font-size: 15px;
-  color: var(--cream);
+  color: var(--atkins-cream);
   width: min(94vw, calc(94vh - 100px) * (4/3));
   margin: 0 auto;
 }
@@ -618,7 +576,8 @@ html.reader-open body {
 .intro {
   position: relative;
   z-index: 2;
-  padding: 8vh 8vw 12vh;
+  /* Inset past the fixed logo and menu so the text never scrolls under them. */
+  padding: 8vh calc(var(--page-pad-x) + var(--chrome-clear)) 12vh;
   background: linear-gradient(to bottom, transparent, rgba(11,22,52,0.6));
 }
 .intro__wrap {
@@ -632,35 +591,35 @@ html.reader-open body {
 /* Talbot epigraph: blockquote + attribution, as on the Notes page, in the Atkins palette. */
 .intro__epigraph blockquote {
   padding-left: 24px;
-  border-left: 2px solid var(--brass);
+  border-left: 2px solid var(--atkins-brass);
   font-size: 24px;
   line-height: 1.4;
   font-weight: 300;
-  color: var(--paper);
+  color: var(--atkins-paper);
 }
 .intro__epigraph figcaption {
   margin-top: 1em;
   padding-left: 26px;
   font-size: 15px;
-  color: var(--cream-dim);
+  color: var(--atkins-cream-dim);
 }
 
 .intro__body p {
   margin-bottom: 1.2em;
-  color: var(--cream);
+  color: var(--atkins-cream);
 }
-.intro__body a { color: var(--brass); text-decoration: none; border-bottom: 1px solid rgba(184,139,61,0.4); }
-.intro__body a:hover { color: var(--paper); border-bottom-color: var(--paper); }
+.intro__body a { color: var(--atkins-brass); text-decoration: none; border-bottom: 1px solid rgba(184,139,61,0.4); }
+.intro__body a:hover { color: var(--atkins-paper); border-bottom-color: var(--atkins-paper); }
 .intro__email {
   font: inherit;
   background: none;
   border: 0;
   border-bottom: 1px solid rgba(184,139,61,0.4);
-  color: var(--brass);
+  color: var(--atkins-brass);
   cursor: copy;
   user-select: all;
 }
-.intro__email:hover { color: var(--paper); border-bottom-color: var(--paper); }
+.intro__email:hover { color: var(--atkins-paper); border-bottom-color: var(--atkins-paper); }
 /* The author's text italicises the book title and the species names. */
 .intro cite, .intro i { font-style: italic; font-weight: inherit; }
 
@@ -676,15 +635,15 @@ html.reader-open body {
   position: static;
   margin: 0.6em 0 1em;
   padding-left: 16px;
-  border-left: 1px solid var(--night-line);
+  border-left: 1px solid var(--atkins-night-line);
   font-size: 14px;
   line-height: 1.5;
   font-weight: 400;
-  color: var(--cream-dim);
+  color: var(--atkins-cream-dim);
 }
 #about .sidenote .sidenote__marker { display: none; }
-#about .sidenote a { color: var(--brass); border-bottom-color: rgba(184,139,61,0.4); }
-#about .sidenote a:hover { color: var(--paper); border-bottom-color: var(--paper); }
+#about .sidenote a { color: var(--atkins-brass); border-bottom-color: rgba(184,139,61,0.4); }
+#about .sidenote a:hover { color: var(--atkins-paper); border-bottom-color: var(--atkins-paper); }
 .intro__body p:last-child { margin-bottom: 0; }
 
 /* ============================================================
@@ -698,20 +657,20 @@ html.reader-open body {
   border-top: 1px solid rgba(36,72,128,0.4);
 }
 .colophon__mark {
-  font-family: var(--sans);
+  font-family: var(--font-sans);
   font-style: normal;
   font-size: 64px;
-  color: var(--paper);
+  color: var(--atkins-paper);
   margin-bottom: 0.4em;
 }
 .colophon__text {
   max-width: 60ch;
   margin: 0 0 2em;
-  color: var(--cream);
+  color: var(--atkins-cream);
   font-size: 17px;
 }
-.colophon__text a { color: var(--brass); text-decoration: none; border-bottom: 1px solid rgba(184,139,61,0.4); }
-.colophon__text a:hover { color: var(--paper); border-bottom-color: var(--paper); }
+.colophon__text a { color: var(--atkins-brass); text-decoration: none; border-bottom: 1px solid rgba(184,139,61,0.4); }
+.colophon__text a:hover { color: var(--atkins-paper); border-bottom-color: var(--atkins-paper); }
 
 /* ============================================================
    RESPONSIVE
@@ -722,7 +681,7 @@ html.reader-open body {
     padding: 14vh 8vw 8vh;
     gap: 4vh;
   }
-  .shelf-wrap { justify-self: stretch; }
+  .shelf-wrap { justify-self: stretch; margin-top: 0; }
   .shelf { grid-template-columns: repeat(5, minmax(0, 88px)); }
   .intro__wrap { grid-template-columns: 1fr; }
   .intro__epigraph blockquote { font-size: 21px; }
@@ -743,15 +702,14 @@ em.sp { font-style: italic; font-weight: inherit; }
 </head>
 <body>
 <Wordmark href="/" light />
+<Nav>
+  {showBuy && (buyLive
+    ? <a href={buyHref} class="nav__link">Buy</a>
+    : <span class="nav__link nav__link--off" title="Prints coming soon">Buy</span>)}
+  <a href="#about" class="nav__link">Read more</a>
+</Nav>
 
 <header class="hero">
-  <nav class="hero__menu" aria-label="Primary">
-    {showBuy && (buyLive
-      ? <a href={buyHref}>Buy</a>
-      : <span class="hero__menu-off" title="Prints coming soon">Buy</span>)}
-    <a href="#about">About</a>
-    <a href="/how/">How?</a>
-  </nav>
 
   <div class="hero__title-block">
 

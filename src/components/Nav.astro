@@ -1,4 +1,12 @@
 ---
+/**
+ * The site menu. A page can put its own links first via the default slot,
+ * e.g. an obsession page's in-page "Read more":
+ *
+ *   <Nav><a href="#about" class="nav__link">Read more</a></Nav>
+ *
+ * Give slotted links the `nav__link` class so they share the menu's style.
+ */
 interface Props {
   current?: 'about' | 'notes' | 'inspirations' | 'how' | null;
 }
@@ -6,6 +14,7 @@ const { current = null } = Astro.props;
 ---
 
 <nav class="nav">
+  <slot />
   <a href="/about/" class="nav__link" aria-current={current === 'about' ? 'page' : null}>
     About
   </a>
@@ -28,26 +37,36 @@ const { current = null } = Astro.props;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: var(--s-2);
+    gap: var(--s-1);
     z-index: 10;
   }
 
-  .nav__link {
-    font-family: var(--font-mono);
-    font-size: var(--nav-link-size);
-    letter-spacing: var(--nav-tracking);
+  .nav :global(.nav__link) {
+    font: var(--text-label);
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--fg);
-    padding: var(--s-1) var(--s-2);
-    transition: opacity 160ms ease;
+    padding: var(--s-1) 0;
   }
 
-  .nav__link:hover,
-  .nav__link:focus-visible {
-    opacity: 0.7;
+  .nav :global(.nav__link:hover),
+  .nav :global(.nav__link:focus-visible) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
   }
 
-  .nav__link[aria-current='page'] {
-    border-bottom: 1px solid var(--hairline);
+  /* Current page: the link colour, led by a small solid accent square. */
+  .nav :global(.nav__link[aria-current='page']) {
+    color: var(--link);
+  }
+  .nav :global(.nav__link[aria-current='page']::before) {
+    content: '';
+    display: inline-block;
+    width: var(--s-2);
+    height: var(--s-2);
+    margin-right: var(--s-2);
+    background: var(--accent);
+    vertical-align: 0.1em;
   }
 </style>

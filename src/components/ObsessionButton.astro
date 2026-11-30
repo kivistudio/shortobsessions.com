@@ -20,26 +20,25 @@ const target = external ? '_blank' : undefined;
   .ob {
     display: inline-block;
     padding: var(--s-5) var(--s-8);
-    border: 1px solid var(--accent);
     background: var(--accent);
     color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 15px;
-    letter-spacing: var(--nav-tracking);
+    font: var(--text-button);
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    transition: background 200ms ease, border-color 200ms ease;
+    transition: box-shadow 200ms ease;
   }
 
+  /* The fill never changes; a hard teal block steps out behind it. */
   .ob:hover,
   .ob:focus-visible {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
+    box-shadow: var(--shadow-offset);
   }
 
-  .ob--disabled {
+  .ob--disabled,
+  .ob--disabled:hover {
     color: var(--fg-dim);
     background: transparent;
-    border-color: var(--hairline);
+    box-shadow: inset 0 0 0 1px var(--hairline);
     cursor: not-allowed;
   }
 </style>

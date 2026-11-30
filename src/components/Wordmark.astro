@@ -9,7 +9,7 @@
  * Fixed to the top-left as the header mark.
  *   href  — makes it a home link.
  *   light — force the light (paper) colour on a dark page that isn't themed via
- *           `body[data-theme="dark"]` (e.g. the self-contained Anna Atkins page).
+ *           `body[data-theme="dark"]` (e.g. the Anna Atkins page).
  *   hero  — render it huge + very faint, layered above the text and anchored to
  *           the top of the page so it's present at the top and scrolls away as
  *           you read. Decorative only (needs a positioned ancestor to anchor to).
@@ -49,8 +49,8 @@ const cls = `wordmark${light ? ' wordmark--light' : ''}${hero ? ' wordmark--hero
 <style>
   .wordmark {
     position: fixed;
-    /* Fallbacks so the mark also works on the self-contained Anna Atkins page,
-       which doesn't load tokens.css. */
+    /* Fallbacks so the mark also works on the parked Anna Atkins catalogue,
+       which doesn't load tokens.css yet. */
     top: var(--page-pad-y, 6vh);
     left: var(--page-pad-x, 8vw);
     z-index: 10;
@@ -59,7 +59,8 @@ const cls = `wordmark${light ? ' wordmark--light' : ''}${hero ? ' wordmark--hero
     color: var(--fg, #35363a);
   }
 
-  /* Force paper/white on a dark page without theme tokens (Anna Atkins). */
+  /* Force the light ink on a dark page that isn't themed via
+     body[data-theme='dark'] (Anna Atkins). */
   .wordmark--light {
     color: var(--paper, #fff);
   }
@@ -121,14 +122,13 @@ const cls = `wordmark${light ? ' wordmark--light' : ''}${hero ? ' wordmark--hero
 
   /* Dock: a masthead over the reading column that slides into the corner. It's
      fixed at the corner's height and starts horizontally *above the text*,
-     aligned to the reading column's left edge. That column is 62ch, centred
-     inside the 8vw gutters, so its left edge is exactly `50vw − 31ch` (floored
-     at the gutter on narrow screens where the column already fills the width).
-     The mark inherits the same 18px font as the column, so `ch` matches — no
-     measurement needed. On the first scroll it slides left to the gutter — the
-     same corner the mark holds on every other page. Only the horizontal
-     position changes; the vertical stays put. The page reserves top room for it
-     (it's out of flow) — see about.astro / MarkdownPage.astro. */
+     aligned to the reading column's left edge: the column is --column-width,
+     centred, so its left edge is `50vw − column / 2` (floored at the gutter).
+     The mark inherits the column's 18px font, so --column-width resolves to the
+     same width here — no measurement needed. On the first scroll it slides left
+     to the gutter — the same corner the mark holds on every other page. Only
+     the horizontal position changes; the vertical stays put. The page reserves
+     top room for it (it's out of flow) — see about.astro / MarkdownPage.astro. */
   .wordmark--dock {
     top: var(--page-pad-y, 6vh);
     /* Start over the reading column, minus a small optical nudge: the glyph is
@@ -136,7 +136,7 @@ const cls = `wordmark${light ? ' wordmark--light' : ''}${hero ? ' wordmark--hero
        next to the text's straight margin, so shift it left to align optically.
        --dock-lead is the single tuning knob. The docked corner drops the nudge
        so it lands on the exact gutter, matching every other page. */
-    left: calc(max(var(--page-pad-x, 8vw), calc(50vw - 31ch)) - var(--dock-lead, 0.4ch));
+    left: calc(max(var(--page-pad-x), 50vw - var(--column-width) / 2) - var(--dock-lead, 0.4ch));
     transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   }
 

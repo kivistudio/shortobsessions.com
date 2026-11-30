@@ -123,52 +123,31 @@ After changing the reader, open it in a desktop browser and flip through a Part.
   subtree (data + images).
 - **Custom domain via `public/CNAME`.** GitHub Pages reads it on every deploy.
 
-## Design system — tokens are the source of truth
+## Design system — where to look
 
-`src/styles/tokens.css` is the single source for colour, spacing, and type.
-**Use the tokens; don't invent values.** No ad-hoc hex, no off-scale `px`, no
-one-off spacing in a component. If you genuinely need a value that doesn't
-exist ask before adding a token to `tokens.css` (and document the _why_).
+- **`src/styles/tokens.css`** is the single source for every colour, type style, spacing
+  step and tracking value. Each token's job (and the _why_, where it isn't obvious) is in
+  the comment beside it — read it there, not here.
+- **The design system artifact** (claude.ai, "Short Obsessions":
+  https://claude.ai/artifact/UFMyjCE4jB74echqvhdB1d) is the visual reference and brand book:
+  the Swiss and Tufte principles, voice, component anatomy.
 
-**Colour roles** — each tone maps to exactly one job; keep it that way:
+The rules that aren't visible in the code:
 
-- `--fg` (ink) — all structure & content: titles, section headings, body, the
-  set-off name. Headings are full-ink, never greyed.
-- `--fg-dim` — _only_ secondary/meta text: footnotes, sign-off, colophon.
-  Never used to manufacture heading hierarchy.
-- `--cv-red` — the single functional accent, reserved for footnote markers. Every
-  footnote and side-note asterisk across _short obsessions_ (`FootnoteRef`, `SideNote`,
-  `SideNoteRef`), the Anna Atkins page included, is `--cv-red`, never restyled per page.
-  The Atkins page doesn't load `tokens.css`, so it sets `--cv-red` in its own `:root`
-  with the same value. Keep the two in step.
-- Backgrounds come from `--bg` (light pages `#FBF9F5`, dark pages `--ink`).
-  `--paper` is the light-_ink_ for text on dark surfaces (landing chrome, the
-  Anna Atkins reader) — it is not a background.
+- Use the tokens; no ad-hoc values. Ask before adding a token.
+- Orange acts, teal marks; red only for notes.
+- Headings are never greyed.
+- The home page has no background colour: the poster is the fallback.
+- Every page, obsession pages included, loads `tokens.css` and overrides only what differs;
+  page-specific values get page-specific names (`--atkins-paper`, not `--paper`).
+- The logo and menu stay fixed on the gutters with no band behind them; content keeps
+  clear of them by layout (`--column-width`, `--chrome-clear`), not by covering them.
+- Desktop and tablet only for now: phones aren't a target, so don't spend effort on phone
+  layouts until we decide to.
 
-**Type scale** (Jost) — hierarchy comes from size + weight + space, never from
-greying a heading down:
-
-| Size | Weight                                   | Role                      |
-| ---- | ---------------------------------------- | ------------------------- |
-| 28px | 500 Medium, lowercase                    | page title                |
-| 18px | 400 Book                                 | body, lists, footnotes    |
-| 15px | 500 Medium, UPPERCASE + `--nav-tracking` | section label / kicker    |
-| 13px | 400                                      | meta (sign-off, colophon) |
-| 11px | 400, tracked caps                        | nav / back link           |
-
-**Spacing** — every gap is a step on the 8-pt `--s-*` scale; nothing ad-hoc.
-Vertical-rhythm rule: **space above a heading ≫ space below it** (`--s-8` above,
-`--s-4` below ≈ 4:1) so each heading groups with the text it introduces.
-Paragraph gap `--s-5`.
-
-These follow the Swiss / International Typographic Style (Müller-Brockmann,
-Ruder): objective hierarchy through a small rational scale and active
-whitespace; black + one accent; flush-left, ragged-right; restraint over
-decoration.
-
-> The type-scale sizes currently live inline in `about.astro`. Promoting them
-> to named tokens in `tokens.css` (e.g. `--text-title`, `--text-label`) is a
-> good follow-up so future pages reuse the scale instead of re-typing it.
+The site follows the Swiss / International Typographic Style (Müller-Brockmann, Ruder):
+hierarchy from a small rational scale and active whitespace; ink + two accents;
+flush-left, ragged-right; restraint over decoration.
 
 ## Build hygiene
 

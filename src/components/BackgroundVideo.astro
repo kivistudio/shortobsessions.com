@@ -1,6 +1,8 @@
 ---
 import landingMp4 from '../../assets/video/landing.mp4';
 import landingPoster from '../../assets/video/landing-poster.jpg';
+
+const posterSrc = landingPoster.src;
 ---
 
 <div class="bg-video">
@@ -11,7 +13,7 @@ import landingPoster from '../../assets/video/landing-poster.jpg';
     loop
     playsinline
     preload="metadata"
-    poster={landingPoster.src ?? landingPoster}
+    poster={posterSrc}
   >
     <source src={landingMp4} type="video/mp4" />
   </video>
@@ -30,13 +32,15 @@ import landingPoster from '../../assets/video/landing-poster.jpg';
   <span data-video-label aria-hidden="true">&#10074;&#10074; Pause</span>
 </button>
 
-<style>
+<style define:vars={{ 'bg-poster': `url(${posterSrc})` }}>
+  /* No background colour: the poster is the fallback, so it shows until the
+     video's first frame paints (and stays, under reduced motion). */
   .bg-video {
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
-    background: var(--bg);
+    background: var(--bg-poster) center / cover no-repeat;
   }
 
   .bg-video__el {
@@ -46,20 +50,19 @@ import landingPoster from '../../assets/video/landing-poster.jpg';
     display: block;
   }
 
-  /* Dim heavy enough that white type reads against any frame of the loop —
-     the source is bright daytime grass, so it needs a real overlay, not a
-     subtle wash. Strengthen at the top + bottom where the nav and wordmark
-     sit, lighter in the middle so the video still leads. */
+  /* The source is bright daytime grass, so it needs a real veil for paper
+     type to read: see the --veil-* tokens. */
   .bg-video__veil {
     position: absolute;
     inset: 0;
     background:
       linear-gradient(
         to bottom,
-        rgba(0, 0, 0, 0.55) 0%,
-        rgba(0, 0, 0, 0.30) 30%,
-        rgba(0, 0, 0, 0.30) 70%,
-        rgba(0, 0, 0, 0.65) 100%
+        var(--veil-top) 0%,
+        var(--veil-top) 25%,
+        var(--veil-mid) 45%,
+        var(--veil-mid) 70%,
+        var(--veil-bottom) 100%
       );
     pointer-events: none;
   }
@@ -74,52 +77,32 @@ import landingPoster from '../../assets/video/landing-poster.jpg';
     z-index: 40;
     padding: var(--s-3) var(--s-5);
     border: 1px solid var(--cv-red);
-    background: rgba(20, 20, 20, 0.55);
-    color: #fff;
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 13px;
+    background: var(--toggle-glass);
+    color: var(--white);
+    font: var(--text-label-small);
     line-height: 1;
-    letter-spacing: var(--nav-tracking, 0.22em);
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     cursor: pointer;
     transform: rotate(-5deg);
-    transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    transition: background 160ms ease;
   }
+  /* Hover, focus and the paused state fill solid red. */
   .video-toggle:hover,
-  .video-toggle:focus-visible {
-    background: var(--cv-red);
-    color: #fff;
-  }
-  /* Paused state — filled so it reads as "stopped". */
+  .video-toggle:focus-visible,
   .video-toggle[aria-pressed='true'] {
     background: var(--cv-red);
-    border-color: var(--cv-red);
-    color: #fff;
   }
 
-  /* Honour reduced motion: hide the video, show the poster as a static
-     background image. */
+  /* Honour reduced motion: hide the video so the poster shows, and drop the
+     toggle — nothing is moving, so there is nothing to pause. */
   @media (prefers-reduced-motion: reduce) {
-    .bg-video__el {
-      display: none;
-    }
-    .bg-video {
-      background-image: var(--bg-poster);
-      background-size: cover;
-      background-position: center;
-    }
-    /* Nothing is moving, so there is nothing to pause. */
+    .bg-video__el,
     .video-toggle {
       display: none;
     }
   }
 </style>
-
-<script is:inline define:vars={{ poster: landingPoster.src ?? landingPoster }}>
-  // The poster URL is hashed by Vite, so we set --bg-poster from JS rather
-  // than hardcoding a path in the CSS. Cheap, runs once.
-  document.documentElement.style.setProperty('--bg-poster', `url(${poster})`);
-</script>
 
 <script>
   // Pause/play the looping background video. Mirrors the GridOverlay toggle
