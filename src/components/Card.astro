@@ -1,9 +1,11 @@
 ---
 /**
  * A note as a card (the `note` variant): orange border, the title and the
- * opening of the body, subject pills, then the quiet stage and date.
+ * opening of the body (an image note shows only its image), subject pills,
+ * then the quiet stage and date.
  * The `compact` and `product` variants come with the pages that need them.
  */
+import { Image } from 'astro:assets';
 import Stage from './Stage.astro';
 import TopicPills from './TopicPills.astro';
 import { getTopicTitles, noteTitle, opening, type DatedNote } from '../lib/notes';
@@ -17,10 +19,16 @@ const date = note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month:
 ---
 
 <article class="card">
-  <a href={`/notes/${note.id}/`} class="card__link">
-    <h2 class="card__title">{noteTitle(note)}</h2>
-    <p class="card__text">{opening(note)}</p>
-  </a>
+  {note.data.form === 'image' ? (
+    <a href={`/notes/${note.id}/`} class="card__image">
+      <Image src={note.data.image.src} alt={note.data.image.alt} widths={[400, 800]} sizes="400px" />
+    </a>
+  ) : (
+    <a href={`/notes/${note.id}/`} class="card__link">
+      <h2 class="card__title">{noteTitle(note)}</h2>
+      <p class="card__text">{opening(note)}</p>
+    </a>
+  )}
   <footer class="card__foot">
     <TopicPills topics={topics} />
     <p class="card__meta">
@@ -44,6 +52,12 @@ const date = note.data.date.toLocaleDateString('en-GB', { day: 'numeric', month:
     padding: var(--s-5) var(--s-5) 0;
     color: var(--fg);
     text-decoration: none;
+  }
+
+  .card__image img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .card__title {

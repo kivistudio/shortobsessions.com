@@ -6,7 +6,7 @@ import Card from '../components/Card.astro';
 import { getNotes } from '../lib/notes';
 
 // The garden: everything linked and revised, never the Journal's dated stream.
-const notes = await getNotes('field-note');
+const notes = await getNotes('field-note', 'image');
 ---
 
 <BaseLayout title="Field notes — Short Obsessions">

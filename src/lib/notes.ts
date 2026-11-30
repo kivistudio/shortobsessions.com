@@ -18,8 +18,12 @@ export async function getTopicTitles(note: Note): Promise<string[]> {
 export const formatDate = (date: Date) =>
   date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-// Journal entries have no title: their date is their heading.
-export const noteTitle = (note: Note) => ('title' in note.data ? note.data.title : formatDate(note.data.date));
+// Journal entries have no title: their date is their heading. An image note's
+// title is optional and falls back to its caption, then its alt text.
+export function noteTitle(note: Note): string {
+  if (note.data.form === 'image') return note.data.title ?? note.data.image.caption ?? note.data.image.alt;
+  return 'title' in note.data ? note.data.title : formatDate(note.data.date);
+}
 
 export const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 

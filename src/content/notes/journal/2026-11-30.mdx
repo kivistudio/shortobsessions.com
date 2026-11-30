@@ -1,0 +1,40 @@
+---
+form: journal
+date: 2026-11-30
+---
+
+import SideNote from "../../../components/SideNote.astro";
+import ImageSideNote from "../../../components/ImageSideNote.astro";
+
+OK so I have been at it for 3 days now. The goal keeps being release first product. Yesterday I was super close but got overwhelmed by all the Shopify's markets, policies, etc. The t-shirt itself is now ready, but I am still missing the description.
+
+And comes today instead of writing it, I spent the whole day redesigning and unifying the non-shop page.
+I wanted there to be one system that is shared between the original website and the shop. The system would borrow from the concepts of hypermedia<ImageSideNote note="hypermedia-ai-overview" />, [hypertext](https://www.w3.org/WhatIs.html) and [Digital Gardens](https://maggieappleton.com/garden-history). I wanted to see how this can be applied to an online shop.
+
+Here are some of the principles I focused on:
+
+- two way relationships between documents
+- heavy usage of relationships between documents
+- documents being tagged with creation and last update dates
+- documents being tagged with subject
+- documents being tagged with their status, that is how polished they are (digital gardens)
+
+And most importantly products being documents.
+
+From this came out: [Content model — shortobsessions.com + shop](/notes/content-model/). Hopefully I release the tshirt tomorrow...
+
+The current plan is:
+
+1. Publish the [Content model — shortobsessions.com + shop](/notes/content-model/) as a note to prove the system.
+2. Launch the shop: the Skeleton theme in `shop-theme/` with CI deploy (Header and Card as Liquid snippets); the `product` form and the T-shirt product note; link types (`grew-from`, `uses`) with their Grew from / Grew into groups; the sync script; the shop landing and product page as designed.
+3. The rest: About as a note; link notes; "Linked from" and the build checks on links; topic pages; filters; journeys; JSON-LD, `.md` copies, `llms.txt`; update the design system.
+
+And current design mockups:
+
+![Design: the Field notes view, cards with orange borders, subject pills and a quiet stage on each](../../../assets/notes/design-field-notes-cards.png)
+
+![Design: a note page, Web analytics, with margin notes and its Uses, Related and Linked from groups](../../../assets/notes/design-note-page.png)
+
+![Design: an image note, Google defines short obsessions, and the T-shirt it grew into](../../../assets/notes/design-image-note-grew-into.png)
+
+![Design: the AI Overview T-shirt product page in the shop, with Grew from, Uses and Related cards](../../../assets/notes/design-tshirt-product-page.png)

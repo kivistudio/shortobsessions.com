@@ -6,6 +6,7 @@ import { unified } from '@astrojs/markdown-remark';
 import rehypeExternalLinks from 'rehype-external-links';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
+import imageNotes from './src/integrations/image-notes.mjs';
 
 export default defineConfig({
   site: 'https://shortobsessions.com',
@@ -20,6 +21,7 @@ export default defineConfig({
     // The catalogue is parked on a noindex page (see AGENTS.md), so it stays
     // out of the sitemap too.
     sitemap({ filter: (page) => !page.includes('/anna-atkins/catalog/') }),
+    imageNotes(),
   ],
   markdown: {
     // Astro 7.4 renders Markdown with Sätteri by default; these rehype plugins

@@ -18,6 +18,10 @@ static site: an umbrella shell plus self-contained obsession "parts", each its o
 Notes are one content collection (`src/content/notes/`, schema in `src/content.config.ts`).
 Journal entries sit in `src/content/notes/journal/`, one file per entry, named by date
 (`2026-11-30.md`). A note's id and URL are its file name, whatever its folder.
+Image notes: drop an image into `src/content/notes/images/` and `src/integrations/image-notes.mjs`
+renames it to a slug and writes its note beside it, and deletes any note whose image is gone
+(when `astro dev` starts and whenever an image changes while it runs, on demand with
+`mise run image-notes`, and in the pre-commit hook). A build fails if an image has no note. Show one in an MDX note's margin with `<ImageSideNote note="…" />`.
 The content model behind them, and the shop it feeds, is itself a note:
 `src/content/notes/content-model.md` (`/notes/content-model/`). Read it before changing
 notes, their pages or the shop.
@@ -55,8 +59,8 @@ These are load-bearing across every change. They override habits.
 # One-time
 mise trust                   # mise ignores this repo's [settings] until trusted
 mise install                 # Node from mise.toml; pnpm from package.json's "packageManager"
-make install
-make help                    # every other target
+mise run install
+mise tasks                   # every other task (dev, build, preview, clean)
 ```
 
 Browser testing — Playwright via uvx:
@@ -174,6 +178,6 @@ GitHub Pages from GitHub Actions (`.github/workflows/deploy.yml`). Keep the work
 
 ## When in doubt
 
-Read the actual content rather than guessing. For visual changes, run `make dev` and use
+Read the actual content rather than guessing. For visual changes, run `mise run dev` and use
 Playwright (via `uvx --from playwright python ...`) to screenshot what you change before
 claiming success.

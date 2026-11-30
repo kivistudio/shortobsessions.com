@@ -1,0 +1,46 @@
+---
+/**
+ * An image note shown as a side note: a red asterisk in the text that reveals
+ * the image in the margin, linking to the image note's own page.
+ *
+ * Usage (MDX), with the image note's id (its file name):
+ *
+ *   import ImageSideNote from '../../../components/ImageSideNote.astro';
+ *   …the AI Overview<ImageSideNote note="ai-overview" /> said…
+ */
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import SideNote from './SideNote.astro';
+import { noteTitle } from '../lib/notes';
+
+interface Props {
+  note: string;
+}
+const note = await getEntry('notes', Astro.props.note);
+if (note?.data.form !== 'image') {
+  throw new Error(`ImageSideNote: "${Astro.props.note}" is not an image note.`);
+}
+const { src, alt, caption } = note.data.image;
+---
+
+<SideNote
+  ><a href={`/notes/${note.id}/`} class="image-side-note"
+    ><Image src={src} alt={alt} widths={[360, 720]} sizes="180px" /><span class="image-side-note__caption"
+      >{caption ?? noteTitle(note)}</span
+    ></a
+  ></SideNote
+>
+
+<style>
+  .image-side-note :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 0 var(--s-1);
+    border: 1px solid var(--hairline);
+  }
+
+  .image-side-note__caption {
+    display: block;
+  }
+</style>

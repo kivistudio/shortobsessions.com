@@ -3,7 +3,8 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // Everything is a note. Folders are only for whoever edits the files
-// (journal entries sit in journal/, named by date): the id, and so the URL,
+// (journal entries sit in journal/, named by date; image notes in images/,
+// beside their image): the id, and so the URL,
 // is the file name alone, so moving a file never breaks a link. The `form`
 // decides the URL and the required fields. Only the forms in use exist here;
 // add one when a note needs it.
@@ -21,7 +22,7 @@ const notes = defineCollection({
     pattern: '**/*.{md,mdx}',
     generateId: ({ entry }) => entry.replace(/^.*\//, '').replace(/\.mdx?$/, ''),
   }),
-  schema: z.discriminatedUnion('form', [
+  schema: ({ image }) => z.discriminatedUnion('form', [
     z.object({
       ...shared,
       title: z.string(),
@@ -34,6 +35,20 @@ const notes = defineCollection({
       // No title: an entry's date is its heading.
       form: z.literal('journal'),
       date: z.coerce.date(),
+    }),
+    z.object({
+      ...shared,
+      // Optional: the page falls back to the caption.
+      title: z.string().optional(),
+      form: z.literal('image'),
+      date: z.coerce.date(),
+      image: z.object({
+        src: image(),
+        // For a screenshot, the text in it.
+        alt: z.string().min(1),
+        // Naming system: subject, place, month year.
+        caption: z.string().optional(),
+      }),
     }),
     z.object({
       ...shared,
