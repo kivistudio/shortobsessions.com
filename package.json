@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "image-notes": "node src/integrations/image-notes.mjs"
   },
   "devDependencies": {
     "astro": "^7.4.13",

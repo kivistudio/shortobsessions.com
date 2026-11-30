@@ -8,7 +8,7 @@
  * Give slotted links the `nav__link` class so they share the menu's style.
  */
 interface Props {
-  current?: 'about' | 'notes' | 'inspirations' | 'how' | null;
+  current?: 'about' | 'field-notes' | 'journal' | null;
 }
 const { current = null } = Astro.props;
 ---
@@ -18,14 +18,14 @@ const { current = null } = Astro.props;
   <a href="/about/" class="nav__link" aria-current={current === 'about' ? 'page' : null}>
     About
   </a>
-  <a href="/notes/" class="nav__link" aria-current={current === 'notes' ? 'page' : null}>
-    Notes
+  <a href="/field-notes/" class="nav__link" aria-current={current === 'field-notes' ? 'page' : null}>
+    Field notes
   </a>
-  <a href="/inspirations/" class="nav__link" aria-current={current === 'inspirations' ? 'page' : null}>
-    Inspirations
+  <a href="/journal/" class="nav__link" aria-current={current === 'journal' ? 'page' : null}>
+    Journal
   </a>
-  <a href="/how/" class="nav__link" aria-current={current === 'how' ? 'page' : null}>
-    How?
+  <a href="https://shop.shortobsessions.com/" class="nav__link">
+    Shop
   </a>
 </nav>
 

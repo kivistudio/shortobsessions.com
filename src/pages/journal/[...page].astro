@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import { render } from 'astro:content';
+import MarkdownPage from '../../layouts/MarkdownPage.astro';
+import NoteHeader from '../../components/NoteHeader.astro';
+import { getNotes, type DatedNote } from '../../lib/notes';
+
+// The stream: full entries, newest first, in numbered pages (/journal/2/…)
+// so crawlers reach every entry.
+export const getStaticPaths = (async ({ paginate }) => {
+  return paginate(await getNotes('journal'), { pageSize: 10 });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<DatedNote> };
+const entries = await Promise.all(page.data.map(async (note) => ({ note, ...(await render(note)) })));
+---
+
+<MarkdownPage title="Journal" current="journal">
+  <h1>Journal</h1>
+  {entries.map(({ note, Content }) => (
+    <article class="journal__entry">
+      <NoteHeader note={note} link />
+      <Content />
+    </article>
+  ))}
+  {page.url.next && <a href={page.url.next} rel="next">Older entries</a>}
+</MarkdownPage>
+
+<style>
+  .journal__entry + .journal__entry {
+    margin-top: var(--s-8);
+    padding-top: var(--s-8);
+    border-top: 1px solid var(--hairline);
+  }
+</style>

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Image notes are brought in line with src/content/notes/images/ before each
+# commit: every image gets a note, and a note whose image is gone is deleted.
+# If anything changed, the commit stops for a look first.
+exec node src/integrations/image-notes.mjs --fail-if-changed

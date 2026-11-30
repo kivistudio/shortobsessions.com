@@ -1,0 +1,40 @@
+---
+/**
+ * A note's subjects: the prominent teal pills. `inline` builds them from spans
+ * (with list roles) so they can sit inside a paragraph, as in a compact Card.
+ */
+interface Props {
+  topics: string[];
+  inline?: boolean;
+}
+const { topics, inline = false } = Astro.props;
+const List = inline ? 'span' : 'ul';
+const Item = inline ? 'span' : 'li';
+---
+
+{topics.length > 0 && (
+  <List class="pills" aria-label="Subjects" role={inline ? 'list' : undefined}>
+    {topics.map((topic) => <Item class="pill" role={inline ? 'listitem' : undefined}>{topic}</Item>)}
+  </List>
+)}
+
+<style>
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pill {
+    background: var(--subject);
+    color: var(--ink);
+    font: var(--text-small);
+    font-weight: 500;
+    line-height: 1;
+    padding: var(--s-2) var(--s-3);
+    margin: 0;
+  }
+</style>
