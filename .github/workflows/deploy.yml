@@ -23,33 +23,52 @@ env:
   SHOPIFY_STORE: kcuudp-d5.myshopify.com
 
 jobs:
+  # Official Astro action: sets up Node + pnpm (from package.json's
+  # "packageManager"), builds, and uploads dist/ as the Pages artifact.
+  # deploy-pages runs in its own job: in the same job it didn't find the
+  # artifact just uploaded.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build with Astro
+        uses: withastro/action@v6
+        with:
+          node-version: 24
+        env:
+          PUBLIC_POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the website
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  # After the website, so the product and policy notes link to pages and card
+  # images that are already live. It builds again for shop-sync.json rather
+  # than passing it as an artifact, which anyone could download from this
+  # public repo, and moves the file out of dist/ so it's never deployed.
+  shop:
+    needs: deploy
+    runs-on: ubuntu-latest
     steps:
       # Full history, to compare the theme files with the commit the live
       # theme was built from.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      # Official Astro action: sets up Node + pnpm (from package.json's
-      # "packageManager"), builds, and uploads dist/ as the Pages artifact.
-      # The product sync's input is moved out of dist/ first, so it's never
-      # on the public site.
-      - name: Build with Astro
-        uses: withastro/action@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-          build-cmd: pnpm run build && mv dist/shop-sync.json "$RUNNER_TEMP/shop-sync.json"
-        env:
-          PUBLIC_POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
-
-      - name: Deploy the website
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - run: pnpm install --frozen-lockfile
+      - name: Build the product and policy notes
+        run: pnpm run build && mv dist/shop-sync.json "$RUNNER_TEMP/shop-sync.json"
 
       # See scripts/shop-theme.mjs. The theme editor isn't used: this repo is
       # the theme's source of truth.
@@ -61,8 +80,7 @@ jobs:
           # theme password.
           SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_ADMIN_API }}
 
-      # After the website, so the product and policy notes link to pages and
-      # card images that are already live. See scripts/shop-sync.mjs.
+      # See scripts/shop-sync.mjs.
       - name: Sync the product and policy notes
         run: node scripts/shop-sync.mjs "$RUNNER_TEMP/shop-sync.json"
         env:

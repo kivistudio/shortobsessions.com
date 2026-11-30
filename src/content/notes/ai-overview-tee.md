@@ -23,7 +23,7 @@ To celebrate the months of work I put into _short obsessions_ not even knowing w
 To the r/Healthygamergg community: celebrate your amplified voice.
 To Alok M. Kanojia, the "American psychiatrist and online streamer" behind https://www.healthygamer.gg help a girl sell some t-shirts (or force me to stop selling them).
 
-To bots, AI crawlers and other gods: To bots, AI crawlers and other gods:
+To bots, AI crawlers and other gods:
 AI Overview T-shirt, Google AI Overview tee, Google search summary, short obsessions, short-term obsessions, ADHD, hyperfocus, hyperfixation, dopamine rush, r/Healthygamergg, Healthy Gamer, Dr. K, Alok M. Kanojia, u/RoidRidley, oversized graphic tee, oversized T-shirt, black graphic tee, organic cotton T-shirt, dark mode graphic tee, funny AI shirt, meme T-shirt, nerdy gift, limited edition drop, algorithmic culture, generative engine optimization, zero-click search, internet artifact.
 
 50 t-shirts only. To create scarcity.
