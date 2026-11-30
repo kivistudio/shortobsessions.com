@@ -30,7 +30,7 @@ description = "Turn images dropped into src/content/notes/images/ into notes"
 run = "pnpm image-notes"
 
 [tasks.shop-sync]
-description = "Write the product notes to Shopify (needs SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN)"
+description = "Write the product and policy notes to Shopify (needs SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN)"
 run = "pnpm shop-sync"
 
 [tasks.shop-theme-assets]

@@ -1,7 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { linkTypeIds } from './lib/link-types';
+import { relationshipTypeIds } from './lib/relationship-types';
 
 // Everything is a note. Folders are only for whoever edits the files
 // (journal entries sit in journal/, named by date; image notes in images/,
@@ -12,10 +12,14 @@ import { linkTypeIds } from './lib/link-types';
 
 export const statuses = ['idea', 'short-obsession', 'artifact', 'abandoned'] as const;
 
-// A link to another note: `{ to: <id>, as: <link type> }`. `as` is optional;
-// a link without one is shown under "Related". Link types live in
-// content/link-types.yaml; an unknown one, or an unknown key, fails the build.
-const link = z.object({ to: reference('notes'), as: z.enum(linkTypeIds).optional() }).strict();
+// The Shopify store policies a field note can be (scripts/shop-sync.mjs writes
+// the note to it, so checkout shows the same text as the site).
+export const shopPolicies = ['refund', 'contact-information', 'shipping', 'terms-of-service'] as const;
+
+// A link to another note: `{ to: <id>, as: <relationship type> }`. `as` is optional;
+// a link without one is shown under "Related". Relationship types live in
+// content/relationship-types.yaml; an unknown one, or an unknown key, fails the build.
+const link = z.object({ to: reference('notes'), as: z.enum(relationshipTypeIds).optional() }).strict();
 
 const shared = {
   topics: z.array(reference('notes')).default([]),
@@ -44,6 +48,7 @@ const notes = defineCollection({
         form: z.literal('field-note'),
         date: z.coerce.date(),
         status: z.enum(statuses),
+        shopPolicy: z.enum(shopPolicies).optional(),
       }),
       z.object({
         ...shared,

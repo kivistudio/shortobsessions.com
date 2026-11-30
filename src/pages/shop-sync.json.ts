@@ -1,11 +1,13 @@
-// What the shop shows of each product note: the input of scripts/shop-sync.mjs,
-// which writes it to Shopify. Built here so the shop uses the site's own
-// rendering and link graph; every URL in it is absolute, because the shop is
-// on another domain.
+// What the shop shows of the notes: the input of scripts/shop-sync.mjs, which
+// writes it to Shopify. `products`: each product note with a shopHandle.
+// `policies`: each field note with a shopPolicy, for Shopify's store policy of
+// that type (checkout only ever shows Shopify's own policies). Built here so
+// the shop uses the site's own rendering and link graph; every URL in it is
+// absolute, because the shop is on another domain.
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
-import { SITE, getTopicTitles, linkGroups, noteTitle, noteUrl, opening, type Note } from '../lib/notes';
+import { SITE, getTopicTitles, relationshipGroups, noteTitle, noteUrl, opening, type Note } from '../lib/notes';
 
 const absolute = (url: string) => (url.startsWith('/') ? `${SITE}${url}` : url);
 
@@ -31,14 +33,43 @@ async function card(note: Note) {
   };
 }
 
-export const GET: APIRoute = async () => {
-  const products = await getCollection('notes', (note) => note.data.form === 'product' && !!note.data.shopHandle);
-  const payload = await Promise.all(
-    products.map(async (note) => {
+// Shopify's ShopPolicyType for each shopPolicy.
+const policyTypes = {
+  refund: 'REFUND_POLICY',
+  'contact-information': 'CONTACT_INFORMATION',
+  shipping: 'SHIPPING_POLICY',
+  'terms-of-service': 'TERMS_OF_SERVICE',
+} as const;
+
+async function policies() {
+  const notes = await getCollection('notes', (note) => note.data.form === 'field-note' && !!note.data.shopPolicy);
+  const seen = new Map<string, string>();
+  return notes.map((note) => {
+    if (note.data.form !== 'field-note' || !note.data.shopPolicy) throw new Error('unreachable');
+    const { shopPolicy } = note.data;
+    const other = seen.get(shopPolicy);
+    if (other) throw new Error(`${note.id} and ${other} are both shopPolicy: ${shopPolicy}; a policy is one note.`);
+    seen.set(shopPolicy, note.id);
+    const html = note.rendered?.html;
+    if (!html) throw new Error(`${note.id}: a policy note needs a body, in Markdown (.md).`);
+    return {
+      note: note.id,
+      type: policyTypes[shopPolicy],
+      title: note.data.title,
+      url: absolute(noteUrl(note) as string),
+      bodyHtml: absoluteLinks(html),
+    };
+  });
+}
+
+async function products() {
+  const notes = await getCollection('notes', (note) => note.data.form === 'product' && !!note.data.shopHandle);
+  return Promise.all(
+    notes.map(async (note) => {
       if (note.data.form !== 'product' || !note.data.shopHandle) throw new Error('unreachable');
       const html = note.rendered?.html;
       if (!html) throw new Error(`${note.id}: a product note needs a body, in Markdown (.md).`);
-      const groups = await linkGroups(note);
+      const groups = await relationshipGroups(note);
       return {
         note: note.id,
         handle: note.data.shopHandle,
@@ -46,7 +77,7 @@ export const GET: APIRoute = async () => {
         seo: { title: note.data.title, description: opening(note, 160) },
         status: note.data.status,
         topics: await getTopicTitles(note),
-        linkGroups: await Promise.all(
+        relationshipGroups: await Promise.all(
           groups.map(async (group) => ({
             label: group.label,
             schema: group.schema ?? null,
@@ -56,5 +87,9 @@ export const GET: APIRoute = async () => {
       };
     }),
   );
+}
+
+export const GET: APIRoute = async () => {
+  const payload = { products: await products(), policies: await policies() };
   return new Response(JSON.stringify(payload, null, 2), { headers: { 'Content-Type': 'application/json' } });
 };

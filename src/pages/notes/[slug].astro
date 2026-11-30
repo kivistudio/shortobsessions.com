@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import MarkdownPage from '../../layouts/MarkdownPage.astro';
 import NoteHeader from '../../components/NoteHeader.astro';
-import LinkGroups from '../../components/LinkGroups.astro';
+import RelationshipGroups from '../../components/RelationshipGroups.astro';
 import { getNotes, noteTitle, opening, type DatedNote } from '../../lib/notes';
 
 export async function getStaticPaths() {
@@ -25,7 +25,7 @@ const view = note.data.form === 'journal' ? 'journal' : 'field-notes';
     </figure>
   )}
   <Content />
-  <LinkGroups note={note} />
+  <RelationshipGroups note={note} />
 </MarkdownPage>
 
 <style>

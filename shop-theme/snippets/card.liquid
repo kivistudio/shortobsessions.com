@@ -3,12 +3,12 @@
 
   - `compact`: a note, small, in a 1px orange frame. An image note shows only
     its image; a product its image, title and status; any other note its
-    title and the opening of its body. Every link group on a product page.
+    title and the opening of its body. Every relationship group on a product page.
   - `product`: no frame, the image on the page; the title above, and how to
     order it below. The shop landing.
 
   @param {string} variant - 'compact' or 'product'.
-  @param {object} [card] - compact: one card from a product's notes.link_groups metafield (written by scripts/shop-sync.mjs in the site's repo).
+  @param {object} [card] - compact: one card from a product's notes.relationship_groups metafield (written by scripts/shop-sync.mjs in the site's repo).
   @param {product} [product] - product: the product.
 {% enddoc %}
 

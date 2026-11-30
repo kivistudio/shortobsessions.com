@@ -1,6 +1,6 @@
 {%- liquid
   assign status = product.metafields.notes.status.value
-  assign link_groups = product.metafields.notes.link_groups.value
+  assign relationship_groups = product.metafields.notes.relationship_groups.value
 -%}
 
 {% block 'container' %}
@@ -44,13 +44,13 @@
   </div>
 {% endblock %}
 
-{% if link_groups.size > 0 %}
+{% if relationship_groups.size > 0 %}
   {% block 'container' %}
-    <div class="link-groups">
-      {% for group in link_groups %}
-        <section class="link-group">
+    <div class="relationship-groups">
+      {% for group in relationship_groups %}
+        <section class="relationship-group">
           <h2 class="label">{{ group.label | escape }}</h2>
-          <ul class="link-group__cards">
+          <ul class="relationship-group__cards">
             {% for card in group.cards %}
               <li>{% render 'card', variant: 'compact', card: card %}</li>
             {% endfor %}

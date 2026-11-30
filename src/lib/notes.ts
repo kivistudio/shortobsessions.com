@@ -1,5 +1,5 @@
 import { getCollection, getEntries, type CollectionEntry } from 'astro:content';
-import { linkTypes } from './link-types';
+import { relationshipTypes } from './relationship-types';
 
 export type Note = CollectionEntry<'notes'>;
 export type DatedNote = Extract<Note, { data: { date: Date } }>;
@@ -61,7 +61,7 @@ export function noteUrl(note: Note): string | null {
   return `/notes/${note.id}/`;
 }
 
-export interface LinkGroup {
+export interface RelationshipGroup {
   label: string;
   // The schema.org property structured data emits for these links.
   schema?: string;
@@ -70,9 +70,9 @@ export interface LinkGroup {
 
 const linksOf = (note: Note) => note.data.related.map((link) => ({ id: link.to.id, as: link.as ?? null }));
 
-// A note's link groups, in link-type order: each type's stored links (Grew
+// A note's relationship groups, in relationship-type order: each type's stored links (Grew
 // from), then the computed inverse (Grew into), then links without a type (Related).
-export async function linkGroups(note: Note): Promise<LinkGroup[]> {
+export async function relationshipGroups(note: Note): Promise<RelationshipGroup[]> {
   const all = await getCollection('notes');
   const byId = new Map(all.map((entry) => [entry.id, entry]));
   const resolve = (id: string) => {
@@ -84,7 +84,7 @@ export async function linkGroups(note: Note): Promise<LinkGroup[]> {
   const incoming = (as: string) =>
     all.filter((other) => linksOf(other).some((link) => link.id === note.id && link.as === as));
 
-  const groups: LinkGroup[] = Object.entries(linkTypes).flatMap(([id, type]) => [
+  const groups: RelationshipGroup[] = Object.entries(relationshipTypes).flatMap(([id, type]) => [
     { label: type.label, schema: type.schema, notes: outgoing(id) },
     { label: type.inverse, notes: incoming(id) },
   ]);

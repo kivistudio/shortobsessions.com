@@ -1,7 +1,7 @@
 name: deploy
 
 # Every push to main deploys everything: the website, then the shop theme
-# (when its files changed) and the product notes. The shop is previewed
+# (when its files changed) and the product and policy notes. The shop is previewed
 # locally before merging: `astro dev` runs it (src/integrations/shop-theme-dev.mjs).
 on:
   push:
@@ -61,9 +61,9 @@ jobs:
           # theme password.
           SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_ADMIN_API }}
 
-      # After the website, so the product notes link to pages and card images
-      # that are already live. See scripts/shop-sync.mjs.
-      - name: Sync the product notes
+      # After the website, so the product and policy notes link to pages and
+      # card images that are already live. See scripts/shop-sync.mjs.
+      - name: Sync the product and policy notes
         run: node scripts/shop-sync.mjs "$RUNNER_TEMP/shop-sync.json"
         env:
           SHOPIFY_ADMIN_TOKEN: ${{ secrets.SHOPIFY_ADMIN_API }}

@@ -287,15 +287,15 @@ a.order__option:focus-visible {
   color: inherit;
 }
 
-/* ── Link groups: rows of compact cards under a product ── */
+/* ── Relationship groups: rows of compact cards under a product ── */
 
-.link-groups {
+.relationship-groups {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-6);
 }
 
-.link-group__cards {
+.relationship-group__cards {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-4);
@@ -303,7 +303,7 @@ a.order__option:focus-visible {
   margin-top: var(--s-3);
 }
 
-.link-group__cards > li {
+.relationship-group__cards > li {
   width: 280px;
 }
 

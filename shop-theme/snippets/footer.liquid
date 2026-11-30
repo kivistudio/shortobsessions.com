@@ -1,12 +1,32 @@
 {% doc %}
   The shop's footer: the shop's policies, which buyers must be able to reach.
+  A policy written as a note on the site links to that note (the shop's
+  notes.policies metafield, written by scripts/shop-sync.mjs in the site's
+  repo, which also copies the note into the policy for checkout); any other,
+  such as Shopify's generated privacy policy, to its page in the shop.
 {% enddoc %}
 
 {% if shop.policies.size > 0 %}
+  {%- assign policy_notes = shop.metafields.notes.policies.value -%}
   <footer class="footer">
     <ul class="footer__links">
       {% for policy in shop.policies %}
-        <li><a href="{{ policy.url }}">{{ policy.title }}</a></li>
+        {%- liquid
+          assign policy_url = policy.url
+          assign policy_title = policy.title
+          # A policy's URL ends in its handle, the type in lowercase with hyphens
+          # (REFUND_POLICY: /policies/refund-policy).
+          assign handle = policy.url | split: '/' | last
+          for note in policy_notes
+            assign note_handle = note.type | downcase | replace: '_', '-'
+            if note_handle == handle
+              # The sync writes production addresses: settings.site_url is the local site in development.
+              assign policy_url = note.url | replace_first: 'https://shortobsessions.com', settings.site_url
+              assign policy_title = note.title
+            endif
+          endfor
+        -%}
+        <li><a href="{{ policy_url }}">{{ policy_title | escape }}</a></li>
       {% endfor %}
     </ul>
   </footer>

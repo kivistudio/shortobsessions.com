@@ -40,13 +40,17 @@ notes, their pages or the shop.
   `.env.development`, which the site's shop links use in dev. See
   `src/integrations/shop-theme-dev.mjs`.
 - **Product notes** (`form: product`) are the product's text. A build's `dist/shop-sync.json`
-  (`src/pages/shop-sync.json.ts`) renders them with their link groups, and
+  (`src/pages/shop-sync.json.ts`) renders them with their relationship groups, and
   `scripts/shop-sync.mjs` writes that to each product's description, SEO and `notes.*`
   metafields. Shopify owns status, variants, prices, stock and fulfilment.
+- **Policy notes** (a field note with `shopPolicy`: `refund`, `contact-information`, `shipping`,
+  `terms-of-service`; one note per policy) are the shop's legal policies. The same sync writes
+  each to its Shopify store policy (what checkout shows) and lists them in the shop's
+  `notes.policies` metafield, so `shop-theme/snippets/footer.liquid` links to the notes.
 - **Deploying:** every push to `main` runs `.github/workflows/deploy.yml`: the site, then the
   theme (`scripts/shop-theme.mjs publish`, when its files changed), then the product sync. The
   sync's file is moved out of `dist/` before upload, so it's never public.
-- **Link types** live in `src/content/link-types.yaml`.
+- **Relationship types** live in `src/content/relationship-types.yaml`.
 
 Built with **Astro** (vanilla output, no React, no client framework). The Anna Atkins reader
 is a single-file vanilla HTML/CSS/JS page (`src/pages/anna-atkins/index.astro`) that imports
@@ -195,18 +199,17 @@ Don't push or open a PR unless asked. Leave unrelated untracked files out of the
 
 ## Deployment
 
-GitHub Pages from GitHub Actions (`.github/workflows/deploy-website.yml`). Keep the
+GitHub Pages from GitHub Actions (`.github/workflows/deploy.yml`). Keep the
 `node-version` of every workflow in `.github/workflows/` in sync with `mise.toml`. Repo:
 `https://github.com/kivistudio/so.london`.
 
-`deploy-website` also prepares Shopify previews but changes nothing in Shopify. A push to
-main builds a preview theme (`scripts/shop-theme.mjs preview`) when the theme files differ
-from the commit the live theme was built from (a manual run always builds one), and puts a
-dry run of the product sync in the run summary. Two manual workflows change the shop:
-`publish-theme` makes the preview live, and `publish-product-sync` writes the product notes.
-All three share one concurrency group, so they never overlap. The shop jobs use the
-`SHOPIFY_ADMIN_API` secret (an Admin API token with `read_themes`, `write_themes`,
-`read_products`, `write_products`).
+Every push to main deploys everything in one job: the site, then the theme
+(`scripts/shop-theme.mjs publish`, only when the theme files differ from the commit the live
+theme was built from; the previous live theme is kept as `rollback-<commit>`), then the
+product and policy sync from the build's `shop-sync.json`, which is moved out of `dist/` so
+it's never public. There are no preview themes: the shop is previewed locally by `astro dev`.
+The shop steps use the `SHOPIFY_ADMIN_API` secret (an Admin API token with `read_themes`,
+`write_themes`, `read_products`, `write_products`, `write_legal_policies`).
 
 ## When in doubt
 
