@@ -35,16 +35,33 @@ function summary(markdown) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
 }
 
+// The JSON objects in a command's output, whether one per line or pretty-printed
+// over several lines (as `theme list` prints its result). Other lines are skipped.
+function jsonObjects(stdout) {
+  const objects = [];
+  let pending = '';
+  for (const line of stdout.split('\n')) {
+    if (!pending && !line.trim().startsWith('{')) continue;
+    pending += `${line}\n`;
+    try {
+      objects.push(JSON.parse(pending));
+      pending = '';
+    } catch {
+      // Not a whole object yet: keep reading lines.
+    }
+  }
+  return objects;
+}
+
 // Runs a theme command with --json and returns its result object. The output
-// can also hold event lines (they have a `type`), so the result is the other
-// line, the one carrying `key`. A cancelled or partial result is a failure.
+// can also hold event objects (they have a `type`), so the result is the other
+// object, the one carrying `key`. A cancelled or partial result is a failure.
 function theme(args, key) {
   const result = spawnSync(cli[0], [...cli.slice(1), 'theme', ...args, '--no-input', '--json'], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
   });
-  const lines = result.stdout.split('\n').filter((line) => line.trim().startsWith('{'));
-  const objects = lines.map((line) => JSON.parse(line));
+  const objects = jsonObjects(result.stdout);
   const error = objects.find((object) => object.error);
   if (result.status !== 0 || error) {
     throw new Error(`shopify theme ${args[0]} failed: ${error ? JSON.stringify(error.error) : result.stdout}`);
