@@ -8,7 +8,7 @@
     "preview": "astro preview",
     "image-notes": "node src/integrations/image-notes.mjs",
     "shop-sync": "node scripts/shop-sync.mjs",
-    "shop-theme:assets": "cp src/styles/tokens.css shop-theme/assets/tokens.css && cp assets/feedleheads.jpg shop-theme/assets/feedleheads.jpg && cp assets/logos/logo-in-black.svg shop-theme/assets/logo.svg"
+    "shop-theme:assets": "node scripts/shop-theme-assets.mjs"
   },
   "devDependencies": {
     "astro": "^7.4.13",

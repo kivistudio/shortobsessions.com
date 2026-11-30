@@ -28,7 +28,14 @@
       {%- if product.description != blank -%}
         <details class="product__section" open>
           <summary class="product__summary">{{ 'product.description' | t }}</summary>
-          <div class="product__description">{{ product.description }}</div>
+          {%- comment -%}
+            The sync writes the site's links with its production address; these point them at
+            settings.site_url (the local site in development) and keep shop links in this shop.
+          {%- endcomment -%}
+          {%- assign site_href = 'href="' | append: settings.site_url -%}
+          <div class="product__description">
+            {{- product.description | replace: 'href="https://shortobsessions.com', site_href | replace: 'href="https://shop.shortobsessions.com', 'href="' -}}
+          </div>
         </details>
       {%- endif -%}
 

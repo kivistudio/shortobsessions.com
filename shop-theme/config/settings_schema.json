@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "name": "Site",
+    "settings": [
+      {
+        "type": "text",
+        "id": "site_url",
+        "label": "Site address",
+        "info": "Without a trailing slash. Local development overrides it (src/integrations/shop-theme-dev.mjs in the site's repo).",
+        "default": "https://shortobsessions.com"
+      }
+    ]
+  }
+]

@@ -6,14 +6,16 @@
 // Shopify owns everything else (published or draft, variants, prices, stock,
 // fulfilment); this never touches it.
 //
-// Input: the site's /shop-sync.json, built by src/pages/shop-sync.json.ts.
+// Input: a build's dist/shop-sync.json (src/pages/shop-sync.json.ts). The
+// deploy workflow moves it out of dist/ before the site is uploaded, so it's
+// never public, and runs this once the site is deployed, so the shop links to
+// pages and images that are already live.
 //
 //   SHOPIFY_STORE=<shop>.myshopify.com SHOPIFY_ADMIN_TOKEN=… \
-//     node scripts/shop-sync.mjs [url or file] [--dry-run]
+//     node scripts/shop-sync.mjs <file> [--dry-run]
 //
-// Defaults to the live site's file, so the shop links to pages and images
-// that are already deployed. Fails, before writing anything, if a note's
-// shopHandle isn't a product in Shopify.
+// Fails, before writing anything, if a note's shopHandle isn't a product in
+// Shopify.
 
 import { readFile } from 'node:fs/promises';
 
@@ -22,19 +24,12 @@ const NAMESPACE = 'notes';
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
-const source = args.find((arg) => !arg.startsWith('--')) ?? 'https://shortobsessions.com/shop-sync.json';
+const source = args.find((arg) => !arg.startsWith('--'));
 
 const { SHOPIFY_STORE: store, SHOPIFY_ADMIN_TOKEN: token } = process.env;
-if (!store || !token) {
-  console.error('Set SHOPIFY_STORE (<shop>.myshopify.com) and SHOPIFY_ADMIN_TOKEN.');
+if (!source || !store || !token) {
+  console.error('Usage: SHOPIFY_STORE=<shop>.myshopify.com SHOPIFY_ADMIN_TOKEN=… node scripts/shop-sync.mjs <file> [--dry-run]');
   process.exit(1);
-}
-
-async function readSource() {
-  if (!/^https?:\/\//.test(source)) return JSON.parse(await readFile(source, 'utf8'));
-  const response = await fetch(source);
-  if (!response.ok) throw new Error(`${source}: ${response.status} ${response.statusText}`);
-  return response.json();
 }
 
 async function admin(query, variables) {
@@ -59,7 +54,7 @@ async function productId(handle) {
 
 const metafield = (key, type, value) => ({ namespace: NAMESPACE, key, type, value });
 
-const products = await readSource();
+const products = JSON.parse(await readFile(source, 'utf8'));
 
 const ids = await Promise.all(products.map((product) => productId(product.handle)));
 const missing = products.filter((_, index) => !ids[index]);

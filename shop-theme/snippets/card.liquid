@@ -33,18 +33,21 @@
     endif
     if card.url
       assign link_tag = 'a'
+      # The sync writes production addresses: the site's goes to settings.site_url (the local
+      # site in development), the shop's becomes a path in this shop.
+      assign card_url = card.url | replace_first: 'https://shortobsessions.com', settings.site_url | replace_first: 'https://shop.shortobsessions.com', ''
     else
       assign link_tag = 'span'
     endif
   -%}
   <article class="card card--compact">
     {%- if card.image -%}
-      <{{ link_tag }} {% if card.url %}href="{{ card.url }}"{% endif %} class="card__image">
+      <{{ link_tag }} {% if card.url %}href="{{ card_url }}"{% endif %} class="card__image">
         <img src="{{ card.image.src }}" alt="{{ card.image.alt | escape }}" width="{{ card.image.width }}" height="{{ card.image.height }}" loading="lazy">
       </{{ link_tag }}>
     {%- endif -%}
     {%- unless image_only -%}
-      <{{ link_tag }} {% if card.url %}href="{{ card.url }}"{% endif %} class="card__link">
+      <{{ link_tag }} {% if card.url %}href="{{ card_url }}"{% endif %} class="card__link">
         <span class="card__title">{{ card.title | escape }}</span>
         {%- if card.text %}<span class="card__text">{{ card.text | escape }}</span>{% endif -%}
       </{{ link_tag }}>

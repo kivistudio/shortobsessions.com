@@ -7,6 +7,7 @@ import rehypeExternalLinks from 'rehype-external-links';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import imageNotes from './src/integrations/image-notes.mjs';
+import shopThemeDev from './src/integrations/shop-theme-dev.mjs';
 
 export default defineConfig({
   site: 'https://shortobsessions.com',
@@ -27,6 +28,7 @@ export default defineConfig({
     // out of the sitemap too.
     sitemap({ filter: (page) => !page.includes('/anna-atkins/catalog/') }),
     imageNotes(),
+    shopThemeDev(),
   ],
   markdown: {
     // Astro 7.4 renders Markdown with Sätteri by default; these rehype plugins

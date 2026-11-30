@@ -1,39 +1,34 @@
-// Previews and publishes shop-theme/ on Shopify.
+// Publishes shop-theme/ on Shopify.
 //
 //   SHOPIFY_FLAG_STORE=<shop>.myshopify.com SHOPIFY_CLI_THEME_TOKEN=… \
-//     node scripts/shop-theme.mjs preview [--force]
 //     node scripts/shop-theme.mjs publish
 //
-// preview: if the theme files differ from the commit the live theme was built
-// from, pushes them to a new unpublished theme named preview-<commit>, after
-// deleting older previews. --force pushes a preview even when nothing changed.
-// Skips the push when an existing preview already matches.
+// If the theme files differ from the commit the live theme was built from,
+// pushes them to a new unpublished theme named main-<commit> and publishes it.
+// The previous live theme is kept as rollback-<commit>; the rollback before it
+// is deleted. The deploy workflow runs this on every push to main.
 //
-// publish: deletes the old rollback theme, renames the live theme to
-// rollback-<commit> and publishes the preview.
+// The live theme's name records the commit it came from. A live theme without
+// that name (or whose commit isn't in the checkout) counts as changed. Results
+// go to the GitHub job summary when GITHUB_STEP_SUMMARY is set.
 //
-// In CI, deploy-website runs preview on every push to main (with --force on a
-// manual run) and publish-theme runs publish.
-//
-// A published preview keeps its name, so the live theme's name records the
-// commit it came from. A live theme without that name (or whose commit isn't in
-// the checkout) counts as changed. Results go to the GitHub job summary when
-// GITHUB_STEP_SUMMARY is set.
+// Local development doesn't use this: `astro dev` previews the theme
+// (src/integrations/shop-theme-dev.mjs).
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
+import { THEME_ASSETS, copyThemeAssets } from './shop-theme-assets.mjs';
 
-// Every file that ends up in the pushed theme, including what shop-theme:assets copies in.
-const THEME_PATHS = ['shop-theme', 'src/styles/tokens.css', 'assets/feedleheads.jpg', 'assets/logos/logo-in-black.svg'];
-const PREVIEW = /^preview-([0-9a-f]{7,40})$/;
+// Every file that ends up in the pushed theme, including the assets copied in.
+const THEME_PATHS = ['shop-theme', ...Object.keys(THEME_ASSETS)];
+const RELEASE = /^main-([0-9a-f]{7,40})$/;
 const ROLLBACK = /^rollback-/;
 
 // SHOPIFY_CLI overrides the CLI command, for testing against a stub.
 const cli = (process.env.SHOPIFY_CLI ?? 'pnpm dlx @shopify/cli@5.1.0').split(' ');
 const store = process.env.SHOPIFY_FLAG_STORE;
 
-const [command, ...flags] = process.argv.slice(2);
-const force = flags.includes('--force');
+const [command] = process.argv.slice(2);
 
 function summary(markdown) {
   console.log(markdown);
@@ -63,8 +58,7 @@ function theme(args, key) {
 }
 
 const list = (role) => theme(['list', '--role', role], 'themes').themes;
-const commitOf = (name) => name.match(PREVIEW)?.[1] ?? null;
-const previewUrl = (id) => `https://${store}/?preview_theme_id=${id}`;
+const commitOf = (name) => name.match(RELEASE)?.[1] ?? null;
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 
 // Whether the theme files at HEAD differ from those at `commit`.
@@ -74,59 +68,38 @@ function changedSince(commit) {
   return spawnSync('git', ['diff', '--quiet', commit, 'HEAD', '--', ...THEME_PATHS]).status !== 0;
 }
 
-function preview() {
-  const [live] = list('live');
-  const previews = list('unpublished').filter((t) => PREVIEW.test(t.name));
-
-  if (!force && !changedSince(commitOf(live.name))) {
-    summary(`**Theme:** the live theme (${live.name}) matches main. No preview needed.`);
-    return;
-  }
-  const current = previews.find((t) => !changedSince(commitOf(t.name)));
-  if (!force && current) {
-    summary(`**Theme preview:** ${current.name} already matches main: ${previewUrl(current.id)}`);
-    return;
-  }
-
-  for (const old of previews) {
-    theme(['delete', '--theme', old.id, '--force'], 'themes');
-    console.log(`Deleted the old preview ${old.name}.`);
-  }
-  execFileSync('pnpm', ['shop-theme:assets'], { stdio: 'inherit' });
-  const name = `preview-${git('rev-parse', '--short=12', 'HEAD')}`;
-  const pushed = theme(['push', '--path', 'shop-theme', '--unpublished', '--theme', name], 'theme');
-  summary(`**Theme preview:** ${name}: ${pushed.theme.previewUrl ?? previewUrl(pushed.theme.id)}`);
-  summary('To publish it, run the publish-theme workflow.');
-}
-
 function publish() {
-  const previews = list('unpublished').filter((t) => PREVIEW.test(t.name));
-  if (previews.length !== 1) {
-    throw new Error(`Expected one preview theme, found ${previews.length}: ${previews.map((t) => t.name).join(', ') || 'none'}. Run deploy-website first to build one.`);
+  const [live] = list('live');
+  if (!changedSince(commitOf(live.name))) {
+    summary(`**Theme:** the live theme (${live.name}) matches main. Nothing to publish.`);
+    return;
   }
-  const [next] = previews;
-  if (changedSince(commitOf(next.name))) {
-    summary(`**Note:** the theme files on main have changed since ${next.name}. Publishing the preview as it is.`);
+
+  // Left behind by a run that failed before publishing.
+  for (const stale of list('unpublished').filter((t) => RELEASE.test(t.name))) {
+    theme(['delete', '--theme', stale.id, '--force'], 'themes');
+    console.log(`Deleted the unpublished ${stale.name}.`);
   }
+  copyThemeAssets('shop-theme');
+  const name = `main-${git('rev-parse', '--short=12', 'HEAD')}`;
+  const pushed = theme(['push', '--path', 'shop-theme', '--unpublished', '--theme', name], 'theme');
 
   for (const old of list('unpublished').filter((t) => ROLLBACK.test(t.name))) {
     theme(['delete', '--theme', old.id, '--force'], 'themes');
     console.log(`Deleted the old rollback ${old.name}.`);
   }
-  const [live] = list('live');
   const rollback = `rollback-${commitOf(live.name) ?? 'original'}`;
   theme(['rename', '--live', '--name', rollback], 'theme');
-  theme(['publish', '--theme', next.id, '--force'], 'theme');
-  summary(`**Theme published:** ${next.name} is live. The previous live theme is kept as ${rollback}.`);
+  theme(['publish', '--theme', pushed.theme.id, '--force'], 'theme');
+  summary(`**Theme published:** ${name} is live. The previous live theme is kept as ${rollback}.`);
 }
 
 if (!store) {
   console.error('Set SHOPIFY_FLAG_STORE (<shop>.myshopify.com) and SHOPIFY_CLI_THEME_TOKEN.');
   process.exit(1);
 }
-if (command === 'preview') preview();
-else if (command === 'publish') publish();
+if (command === 'publish') publish();
 else {
-  console.error('Usage: node scripts/shop-theme.mjs preview [--force] | publish');
+  console.error('Usage: node scripts/shop-theme.mjs publish');
   process.exit(1);
 }

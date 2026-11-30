@@ -48,7 +48,8 @@ export function opening(note: Note, maxLength = 300): string {
 }
 
 export const SITE = 'https://shortobsessions.com';
-export const SHOP = 'https://shop.shortobsessions.com';
+// The local shop preview in dev (.env.development), the shop in a build.
+export const SHOP = import.meta.env.PUBLIC_SHOP_URL ?? 'https://shop.shortobsessions.com';
 
 // Where a note lives. A product's page is in the shop, never on this site,
 // and a product without a shop handle has nowhere to link to yet.

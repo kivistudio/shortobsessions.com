@@ -33,11 +33,19 @@ notes, their pages or the shop.
 - **`shop-theme/`** is the theme, built on Shopify's Skeleton theme (no sections, no JSON
   templates; the theme editor isn't used). The header and card are Liquid snippets that mirror
   `Card.astro` and the site's header. Its `assets/tokens.css`, `feedleheads.jpg` and `logo.svg`
-  are copied in from the site by `pnpm shop-theme:assets` (gitignored: one source).
-- **Product notes** (`form: product`) are the product's text. `/shop-sync.json`
+  are copied in from the site by `pnpm shop-theme:assets` (gitignored: one source). Its links
+  to the site use the `site_url` theme setting (production by default).
+- **Local preview:** `astro dev` also runs `shopify theme dev` on a generated copy of the theme
+  (`.shop-theme-dev/`, with `site_url` set to the dev server) at `PUBLIC_SHOP_URL` from
+  `.env.development`, which the site's shop links use in dev. See
+  `src/integrations/shop-theme-dev.mjs`.
+- **Product notes** (`form: product`) are the product's text. A build's `dist/shop-sync.json`
   (`src/pages/shop-sync.json.ts`) renders them with their link groups, and
   `scripts/shop-sync.mjs` writes that to each product's description, SEO and `notes.*`
   metafields. Shopify owns status, variants, prices, stock and fulfilment.
+- **Deploying:** every push to `main` runs `.github/workflows/deploy.yml`: the site, then the
+  theme (`scripts/shop-theme.mjs publish`, when its files changed), then the product sync. The
+  sync's file is moved out of `dist/` before upload, so it's never public.
 - **Link types** live in `src/content/link-types.yaml`.
 
 Built with **Astro** (vanilla output, no React, no client framework). The Anna Atkins reader

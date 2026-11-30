@@ -23,7 +23,7 @@ run = "pnpm preview"
 
 [tasks.clean]
 description = "Remove build output and deps"
-run = "rm -rf dist node_modules .astro"
+run = "rm -rf dist node_modules .astro .shop-theme-dev"
 
 [tasks.image-notes]
 description = "Turn images dropped into src/content/notes/images/ into notes"
