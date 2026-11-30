@@ -1,23 +1,46 @@
 name: Deploy to GitHub Pages
 
+# A push to main deploys the website and prepares Shopify previews: a preview
+# theme when the theme files differ from the live theme, and a dry run of the
+# product sync. Nothing changes in Shopify until you run this workflow
+# manually with theme: publish or sync: publish.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      site:
+        description: Deploy the website
+        type: boolean
+        default: false
+      theme:
+        description: "Shop theme: preview builds a new preview theme; publish makes the current preview live"
+        type: choice
+        options: [skip, preview, publish]
+        default: skip
+      sync:
+        description: "Product sync: preview shows what would be written; publish writes it"
+        type: choice
+        options: [skip, preview, publish]
+        default: skip
 
 permissions:
   contents: read
   pages:    write
   id-token: write
 
-# Only one concurrent deploy at a time; cancel any in-progress run if a new
-# commit lands while we're still uploading.
+# One run at a time. A newer run waits for the current one; if several are
+# waiting, only the newest is kept.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  SHOPIFY_STORE: kcuudp-d5.myshopify.com
 
 jobs:
   build:
+    if: github.event_name == 'push' || inputs.site
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -43,35 +66,60 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # The shop theme (shop-theme/) goes to the live theme on every deploy. The
-  # theme editor isn't used: this repo is the theme's source of truth.
+  # The shop theme (shop-theme/). The theme editor isn't used: this repo is
+  # the theme's source of truth. See scripts/shop-theme.mjs.
   shop-theme:
+    if: github.event_name == 'push' || inputs.theme != 'skip'
     runs-on: ubuntu-latest
     steps:
+      # Full history, to compare the theme files with the commit the live
+      # theme was built from.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: pnpm shop-theme:push
+      - run: node scripts/shop-theme.mjs ${{ inputs.theme == 'publish' && 'publish' || 'preview' }} ${{ inputs.theme == 'preview' && '--force' || '' }}
         env:
-          SHOPIFY_FLAG_STORE: kcuudp-d5.myshopify.com
+          SHOPIFY_FLAG_STORE: ${{ env.SHOPIFY_STORE }}
           # An Admin API token with the write_themes scope works as the CLI's
           # theme password.
           SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_ADMIN_API }}
 
-  # Product notes go to Shopify once the site is live, so the shop's cards
-  # link to pages and images that already exist.
+  # Product notes go to Shopify from the live site's /shop-sync.json, so this
+  # runs after the site is deployed (or without a deploy on a manual run).
   shop-sync:
-    runs-on: ubuntu-latest
     needs: deploy
+    if: >-
+      !cancelled() && needs.deploy.result != 'failure' &&
+      (github.event_name == 'push' || inputs.sync != 'skip')
+    runs-on: ubuntu-latest
     steps:
+      # Only the script and package.json: the sync doesn't need the content.
       - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: pnpm shop-sync
+      - name: Preview the sync
+        if: inputs.sync != 'publish'
+        run: |
+          pnpm --silent shop-sync --dry-run > sync.json
+          {
+            echo '**Product sync preview:** what a sync would write. To write it, run the workflow manually with sync: publish.'
+            echo
+            echo '```json'
+            cat sync.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
         env:
-          SHOPIFY_STORE: kcuudp-d5.myshopify.com
+          SHOPIFY_ADMIN_TOKEN: ${{ secrets.SHOPIFY_ADMIN_API }}
+      - name: Sync
+        if: inputs.sync == 'publish'
+        run: pnpm shop-sync
+        env:
           SHOPIFY_ADMIN_TOKEN: ${{ secrets.SHOPIFY_ADMIN_API }}

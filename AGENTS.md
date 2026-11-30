@@ -190,9 +190,12 @@ Don't push or open a PR unless asked. Leave unrelated untracked files out of the
 GitHub Pages from GitHub Actions (`.github/workflows/deploy.yml`). Keep the workflow's
 `node-version` in sync with `mise.toml`. Repo: `https://github.com/kivistudio/so.london`.
 
-The same workflow pushes `shop-theme/` to the live Shopify theme and, after the site is
-deployed, runs the product sync. Both use the `SHOPIFY_ADMIN_TOKEN` secret (an Admin API
-token with `read_themes`, `write_themes`, `read_products`, `write_products`).
+The same workflow prepares Shopify previews but changes nothing in Shopify on its own. A
+push to main builds a preview theme (`scripts/shop-theme.mjs preview`) when the theme files
+differ from the commit the live theme was built from, and puts a dry run of the product sync
+in the run summary. Publishing is a manual run of the workflow with `theme: publish` and/or
+`sync: publish`. Both use the `SHOPIFY_ADMIN_API` secret (an Admin API token with
+`read_themes`, `write_themes`, `read_products`, `write_products`).
 
 ## When in doubt
 
