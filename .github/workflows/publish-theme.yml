@@ -1,0 +1,34 @@
+name: publish-theme
+
+# Makes the preview theme built by deploy-website live. The previous live
+# theme is kept as rollback-<commit>; the rollback before it is deleted. See
+# scripts/shop-theme.mjs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Shared with deploy-website and publish-product-sync, so they never overlap.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      # Full history, to note when the theme files changed after the preview.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/shop-theme.mjs publish
+        env:
+          SHOPIFY_FLAG_STORE: kcuudp-d5.myshopify.com
+          # An Admin API token with the write_themes scope works as the CLI's
+          # theme password.
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_ADMIN_API }}

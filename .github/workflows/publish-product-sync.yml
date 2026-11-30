@@ -1,0 +1,31 @@
+name: publish-product-sync
+
+# Writes the product notes to Shopify from the live site's /shop-sync.json:
+# what deploy-website's dry run showed. See scripts/shop-sync.mjs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Shared with deploy-website and publish-theme, so they never overlap.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      # Only the script and package.json: the sync doesn't need the content.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm shop-sync
+        env:
+          SHOPIFY_STORE: kcuudp-d5.myshopify.com
+          SHOPIFY_ADMIN_TOKEN: ${{ secrets.SHOPIFY_ADMIN_API }}

@@ -187,15 +187,18 @@ Don't push or open a PR unless asked. Leave unrelated untracked files out of the
 
 ## Deployment
 
-GitHub Pages from GitHub Actions (`.github/workflows/deploy.yml`). Keep the workflow's
-`node-version` in sync with `mise.toml`. Repo: `https://github.com/kivistudio/so.london`.
+GitHub Pages from GitHub Actions (`.github/workflows/deploy-website.yml`). Keep the
+`node-version` of every workflow in `.github/workflows/` in sync with `mise.toml`. Repo:
+`https://github.com/kivistudio/so.london`.
 
-The same workflow prepares Shopify previews but changes nothing in Shopify on its own. A
-push to main builds a preview theme (`scripts/shop-theme.mjs preview`) when the theme files
-differ from the commit the live theme was built from, and puts a dry run of the product sync
-in the run summary. Publishing is a manual run of the workflow with `theme: publish` and/or
-`sync: publish`. Both use the `SHOPIFY_ADMIN_API` secret (an Admin API token with
-`read_themes`, `write_themes`, `read_products`, `write_products`).
+`deploy-website` also prepares Shopify previews but changes nothing in Shopify. A push to
+main builds a preview theme (`scripts/shop-theme.mjs preview`) when the theme files differ
+from the commit the live theme was built from (a manual run always builds one), and puts a
+dry run of the product sync in the run summary. Two manual workflows change the shop:
+`publish-theme` makes the preview live, and `publish-product-sync` writes the product notes.
+All three share one concurrency group, so they never overlap. The shop jobs use the
+`SHOPIFY_ADMIN_API` secret (an Admin API token with `read_themes`, `write_themes`,
+`read_products`, `write_products`).
 
 ## When in doubt
 

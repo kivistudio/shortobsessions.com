@@ -12,6 +12,9 @@
 // publish: deletes the old rollback theme, renames the live theme to
 // rollback-<commit> and publishes the preview.
 //
+// In CI, deploy-website runs preview on every push to main (with --force on a
+// manual run) and publish-theme runs publish.
+//
 // A published preview keeps its name, so the live theme's name records the
 // commit it came from. A live theme without that name (or whose commit isn't in
 // the checkout) counts as changed. Results go to the GitHub job summary when
@@ -93,13 +96,13 @@ function preview() {
   const name = `preview-${git('rev-parse', '--short=12', 'HEAD')}`;
   const pushed = theme(['push', '--path', 'shop-theme', '--unpublished', '--theme', name], 'theme');
   summary(`**Theme preview:** ${name}: ${pushed.theme.previewUrl ?? previewUrl(pushed.theme.id)}`);
-  summary('To publish it, run the workflow manually with theme: publish.');
+  summary('To publish it, run the publish-theme workflow.');
 }
 
 function publish() {
   const previews = list('unpublished').filter((t) => PREVIEW.test(t.name));
   if (previews.length !== 1) {
-    throw new Error(`Expected one preview theme, found ${previews.length}: ${previews.map((t) => t.name).join(', ') || 'none'}. Run theme: preview first.`);
+    throw new Error(`Expected one preview theme, found ${previews.length}: ${previews.map((t) => t.name).join(', ') || 'none'}. Run deploy-website first to build one.`);
   }
   const [next] = previews;
   if (changedSince(commitOf(next.name))) {
