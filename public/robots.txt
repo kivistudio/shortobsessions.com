@@ -1,0 +1,6 @@
+# Every crawler is welcome, AI crawlers included (GPTBot, ClaudeBot,
+# PerplexityBot, Google-Extended, CCBot…): no group below shuts any out.
+User-agent: *
+Allow: /
+
+Sitemap: https://shortobsessions.com/sitemap-index.xml
