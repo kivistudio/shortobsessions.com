@@ -21,7 +21,7 @@ Journal entries sit in `src/content/notes/journal/`, one file per entry, named b
 Image notes: drop an image into `src/content/notes/images/` and `src/integrations/image-notes.mjs`
 renames it to a slug and writes its note beside it, and deletes any note whose image is gone
 (when `astro dev` starts and whenever an image changes while it runs, on demand with
-`mise run image-notes`, and in the pre-commit hook). A build fails if an image has no note. Show one in an MDX note's margin with `<ImageSideNote note="…" />`.
+`mise run image-notes`, and in the pre-commit hook). A build fails if an image has no note. Show any note in an MDX note's margin as a compact card: `<SideNote><Card note="…" variant="compact" /></SideNote>`.
 The content model behind them, and the shop it feeds, is itself a note:
 `src/content/notes/content-model.md` (`/notes/content-model/`). Read it before changing
 notes, their pages or the shop.

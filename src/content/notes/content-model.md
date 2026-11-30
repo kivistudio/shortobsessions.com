@@ -86,7 +86,7 @@ An artifact can later become abandoned (a note no longer tended, a product no lo
 - Required on field notes and products. Absent on journal, image, link and topic notes: a screenshot or a bookmark doesn't grow itself; what grows from it is a new note with a `grew-from` link.
 - New field notes start as `idea`: publishing early is the default.
 - Set by hand. **Stage never controls whether a product is published in Shopify.**
-- Shown quietly wherever the object appears (dots and a word in the card's meta line, the note header, the shop product page); never in link labels. The marker links to a note explaining the stages (in Ela's own words; credits Maggie Appleton and Mike Caulfield as inspiration).
+- Dots and a word in the card's meta line, the note header and the shop product page; never in link labels or compact cards. The marker links to a note explaining the stages (in Ela's own words; credits Maggie Appleton and Mike Caulfield as inspiration).
 - Changing stage sets `updated`.
 
 ## Views
@@ -104,7 +104,7 @@ Garden and stream: Field notes are the garden (linked, revised), Journal is the 
 
 ## Margin notes
 
-Any note can appear in the margin of another as a **compact card** (the same Card, small). There is no separate "aside" type. An image note can also sit in the margin as a side note: a marker in the text reveals the image, linking to its page.
+Any note can appear in the margin of another as a **compact card** (the same Card, small). There is no separate "aside" type. A marker in the text reveals it.
 
 ## Links and the graph
 
@@ -132,7 +132,7 @@ Two shared components, used on every page of the site and the shop:
 - **Header**: so.. mark and the one-line menu (About · Field notes · Journal · Shop), light or dark.
 - **Card**, three variants from one component:
   - `note`: orange border; image notes show only the image; text notes show the title and the opening of the body; subject pills (teal, `#6FB5A8`); quiet stage and date.
-  - `compact`: the same, small: margin notes and every link group (Grew from, Grew into, Uses, Related, Linked from).
+  - `compact`: the same, small, without the stage and date: margin notes and every link group (Grew from, Grew into, Uses, Related, Linked from).
   - `product`: no border, image on transparent, title above, price/size/Buy now (shop landing).
 
-Stages are quiet everywhere: dots plus a word in the meta line. Subjects are the prominent element.
+Stages are quiet: dots plus a word in the meta line. Subjects are the prominent element.

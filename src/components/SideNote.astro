@@ -109,15 +109,20 @@ const noteId = `${uid}-note`;
 
   /* Revealed — wide viewports (desktop, iPad landscape): float the note into the
      right margin, aligned to its line. clear:right stacks successive notes; the
-     negative margin carries it past the 62ch measure into the gutter. */
+     negative margin carries it past the 62ch measure into the gutter.
+     The note takes the whole gutter, out to the page's right padding (where the
+     menu ends; it may overlap the menu). 50% is the column (the paragraph the
+     note floats in), so 50vw - 50% is the gutter from the column to the
+     viewport's edge. Never narrower than 180px. */
   @media (min-width: 1180px) {
     .sidenote__switch:checked ~ .sidenote,
     .sidenote:target {
+      --sidenote-width: max(180px, calc(50vw - 50% - var(--s-5) - var(--page-pad-x)));
       float: right;
       clear: right;
-      width: 180px;
+      width: var(--sidenote-width);
       margin: 0;
-      margin-right: calc(-1 * (180px + var(--s-5)));
+      margin-right: calc(-1 * (var(--sidenote-width) + var(--s-5)));
       padding-left: 0;
       border-left: 0;
       /* nudge the note's baseline to sit with the line it annotates */
