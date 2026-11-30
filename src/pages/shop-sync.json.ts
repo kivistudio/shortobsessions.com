@@ -73,6 +73,7 @@ async function products() {
       return {
         note: note.id,
         handle: note.data.shopHandle,
+        title: note.data.title,
         descriptionHtml: absoluteLinks(html),
         seo: { title: note.data.title, description: opening(note, 160) },
         status: note.data.status,

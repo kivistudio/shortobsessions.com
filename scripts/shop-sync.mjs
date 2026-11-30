@@ -1,9 +1,10 @@
 // Writes the notes to Shopify.
 //
-// Each product note goes to its Shopify product: the description (the note's
-// body), the SEO title and description (its title and the opening of its
-// body), and metafields in the `notes` namespace for the theme: the status,
-// the subjects and the relationship groups as compact cards. Shopify owns everything
+// Each product note goes to its Shopify product: the title and SEO title (the
+// note's title; the handle stays as it is), the description (its body), the
+// SEO description (the opening of its body), and metafields in the `notes`
+// namespace for the theme: the status, the subjects and the relationship
+// groups as compact cards. Shopify owns everything
 // else (published or draft, variants, prices, stock, fulfilment); this never
 // touches it.
 //
@@ -74,6 +75,7 @@ if (missing.length > 0) {
 for (const [index, product] of products.entries()) {
   const input = {
     id: ids[index],
+    title: product.title,
     descriptionHtml: product.descriptionHtml,
     seo: product.seo,
     metafields: [
