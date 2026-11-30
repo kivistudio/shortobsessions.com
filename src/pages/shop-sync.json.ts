@@ -11,6 +11,11 @@ const absolute = (url: string) => (url.startsWith('/') ? `${SITE}${url}` : url);
 
 const absoluteLinks = (html: string) => html.replace(/(href|src)="\/(?!\/)/g, `$1="${SITE}/`);
 
+async function cardImage(src: ImageMetadata, alt: string) {
+  const { src: url, attributes } = await getImage({ src, width: 720 });
+  return { src: absolute(url), alt, width: attributes.width, height: attributes.height };
+}
+
 // A compact card, as the shop's card snippet takes it.
 async function card(note: Note) {
   const url = noteUrl(note);
@@ -20,7 +25,7 @@ async function card(note: Note) {
     title: noteTitle(note),
     url: url && absolute(url),
     text: showsText ? opening(note) : null,
-    image: image ? { src: absolute((await getImage({ src: image.src, width: 720 })).src), alt: image.alt } : null,
+    image: image ? await cardImage(image.src, image.alt) : null,
     stage: note.data.form === 'product' ? note.data.stage : null,
     topics: await getTopicTitles(note),
   };

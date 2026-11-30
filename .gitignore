@@ -19,3 +19,8 @@ __pycache__/
 # os / editor cruft
 .DS_Store
 *.log
+
+# shop theme: copied in from the site by `pnpm shop-theme:assets`
+shop-theme/assets/tokens.css
+shop-theme/assets/feedleheads.jpg
+shop-theme/assets/logo.svg

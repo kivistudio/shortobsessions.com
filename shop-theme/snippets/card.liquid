@@ -1,0 +1,67 @@
+{% doc %}
+  A card, as on shortobsessions.com (src/components/Card.astro):
+
+  - `compact`: a note, small, in a 1px orange frame. An image note shows only
+    its image; a product its image, title and stage; any other note its
+    title and the opening of its body. Every link group on a product page.
+  - `product`: no frame, the image on the page; the title above, and how to
+    order it below. The shop landing.
+
+  @param {string} variant - 'compact' or 'product'.
+  @param {object} [card] - compact: one card from a product's notes.link_groups metafield (written by scripts/shop-sync.mjs in the site's repo).
+  @param {product} [product] - product: the product.
+{% enddoc %}
+
+{%- if variant == 'product' -%}
+  <article class="card card--product">
+    <h2 class="card__heading">
+      <a href="{{ product.url }}">{{ product.title }}</a>
+      {%- if product.type != blank %} <span class="card__detail">{{ product.type }}</span>{% endif %}
+    </h2>
+    {%- if product.featured_image -%}
+      <a href="{{ product.url }}" class="card__image" tabindex="-1" aria-hidden="true">
+        {{- product.featured_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(min-width: 900px) 40vw, 100vw', loading: 'lazy' -}}
+      </a>
+    {%- endif -%}
+    {%- render 'order', product: product -%}
+  </article>
+{%- else -%}
+  {%- liquid
+    assign image_only = false
+    if card.image and card.text == null and card.stage == null
+      assign image_only = true
+    endif
+    if card.url
+      assign link_tag = 'a'
+    else
+      assign link_tag = 'span'
+    endif
+  -%}
+  <article class="card card--compact">
+    {%- if card.image -%}
+      <{{ link_tag }} {% if card.url %}href="{{ card.url }}"{% endif %} class="card__image">
+        <img src="{{ card.image.src }}" alt="{{ card.image.alt | escape }}" width="{{ card.image.width }}" height="{{ card.image.height }}" loading="lazy">
+      </{{ link_tag }}>
+    {%- endif -%}
+    {%- unless image_only -%}
+      <{{ link_tag }} {% if card.url %}href="{{ card.url }}"{% endif %} class="card__link">
+        <span class="card__title">{{ card.title | escape }}</span>
+        {%- if card.text %}<span class="card__text">{{ card.text | escape }}</span>{% endif -%}
+      </{{ link_tag }}>
+    {%- endunless -%}
+    {%- if card.topics.size > 0 or card.stage -%}
+      <span class="card__foot">
+        {%- if card.topics.size > 0 -%}
+          <span class="pills" role="list" aria-label="{{ 'card.subjects' | t }}">
+            {%- for topic in card.topics -%}
+              <span class="pill" role="listitem">{{ topic | escape }}</span>
+            {%- endfor -%}
+          </span>
+        {%- endif -%}
+        {%- if card.stage -%}
+          <span class="card__meta">{% render 'stage', stage: card.stage %}</span>
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+  </article>
+{%- endif -%}

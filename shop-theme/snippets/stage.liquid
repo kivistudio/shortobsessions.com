@@ -1,0 +1,20 @@
+{% doc %}
+  A note's stage, shown quietly: teal dots plus the word, as on the site.
+  idea (.) → short obsession (..) → artifact (...), or abandoned (×).
+
+  @param {string} stage - 'idea', 'short-obsession', 'artifact' or 'abandoned'.
+{% enddoc %}
+
+{%- liquid
+  case stage
+    when 'idea'
+      assign mark = '.'
+    when 'short-obsession'
+      assign mark = '..'
+    when 'artifact'
+      assign mark = '...'
+    when 'abandoned'
+      assign mark = '×'
+  endcase
+-%}
+<span class="stage"><span class="stage__mark" aria-hidden="true">{{ mark }}</span> {{ stage | replace: '-', ' ' }}</span>

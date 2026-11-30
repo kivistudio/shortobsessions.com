@@ -1,0 +1,13 @@
+{% doc %}
+  The shop's footer: the shop's policies, which buyers must be able to reach.
+{% enddoc %}
+
+{% if shop.policies.size > 0 %}
+  <footer class="footer">
+    <ul class="footer__links">
+      {% for policy in shop.policies %}
+        <li><a href="{{ policy.url }}">{{ policy.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </footer>
+{% endif %}

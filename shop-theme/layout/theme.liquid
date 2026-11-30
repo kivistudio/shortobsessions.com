@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    {% render 'head' %}
+    {{ content_for_header }}
+  </head>
+
+  <body style="--backdrop: url('{{ 'feedleheads.jpg' | asset_url }}');">
+    {% render 'header', current: 'shop' %}
+
+    <main>
+      {{ content_for_layout }}
+    </main>
+
+    {% render 'footer' %}
+  </body>
+</html>

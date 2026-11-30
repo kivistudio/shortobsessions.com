@@ -1,0 +1,433 @@
+/* The shop's styles. Every value comes from tokens.css, the site's design
+   tokens (copied in at deploy from src/styles/tokens.css), so the shop and
+   shortobsessions.com read as one place. Components mirror the site's:
+   .card ↔ src/components/Card.astro, .stage ↔ Stage.astro. */
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+/* The faint fiddleheads behind every page. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--backdrop) center / cover;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+main {
+  flex: 1;
+  padding: 0 var(--page-pad-x) var(--s-8);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.label {
+  font: var(--text-label-small);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.page-title {
+  font: var(--text-heading);
+  margin: var(--s-7) 0 var(--s-6);
+}
+
+/* Skeleton's page wrapper: one per vertical slice of a template. */
+.block-container {
+  text-align: var(--text-align, left);
+}
+
+.block-container + .block-container {
+  margin-top: var(--s-8);
+}
+
+/* ── Header ── */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-6);
+  padding: var(--page-pad-y) var(--page-pad-x) var(--s-6);
+  color: var(--fg);
+}
+
+.header--dark {
+  color: var(--paper);
+}
+
+.header__mark svg {
+  display: block;
+  height: 48px;
+  width: auto;
+}
+
+/* The "so.." takes the ink; the teal rule (the last path) keeps its stroke. */
+.header__mark svg path {
+  fill: currentColor;
+}
+
+.header__mark svg path:last-of-type {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.header__mark:hover,
+.header__mark:focus-visible {
+  opacity: 0.7;
+}
+
+.header__menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-6);
+}
+
+.header__link {
+  font: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  padding: var(--s-1) 0;
+}
+
+.header__link:hover,
+.header__link:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.header__link[aria-current='page']::before {
+  content: '';
+  display: inline-block;
+  width: var(--s-2);
+  height: var(--s-2);
+  margin-right: var(--s-2);
+  background: var(--accent);
+  vertical-align: 0.1em;
+}
+
+/* ── Footer ── */
+
+.footer {
+  padding: var(--s-6) var(--page-pad-x) var(--page-pad-y);
+  font: var(--text-small);
+  color: var(--fg-dim);
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-5);
+  list-style: none;
+}
+
+.footer a:hover,
+.footer a:focus-visible {
+  text-decoration: underline;
+}
+
+/* ── Stage: quiet teal dots plus the word ── */
+
+.stage__mark {
+  color: var(--accent-2);
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+/* ── Order: "Order it in S, M, L, XL or 2XL, for £39.00." ── */
+
+.order {
+  font: var(--text-heading);
+}
+
+.order__option {
+  display: inline-block;
+  padding: 0 var(--s-1);
+  background: var(--accent);
+  color: var(--ink);
+}
+
+a.order__option:hover,
+a.order__option:focus-visible {
+  background: var(--subject);
+}
+
+.order__option--sold-out {
+  background: none;
+  color: var(--fg-dim);
+  text-decoration: line-through;
+}
+
+/* ── Product page ── */
+
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
+  gap: var(--s-8);
+  align-items: start;
+  margin-top: var(--s-6);
+}
+
+.product__images {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.product__images img {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.product__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.product__title {
+  font: var(--text-heading);
+}
+
+.product__meta {
+  font: var(--text-small);
+  color: var(--fg-dim);
+  margin-top: var(--s-1);
+}
+
+.product__summary {
+  display: flex;
+  justify-content: space-between;
+  font: var(--text-label-small);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  list-style: none;
+  cursor: pointer;
+}
+
+.product__summary::-webkit-details-marker {
+  display: none;
+}
+
+.product__summary::after {
+  content: '+';
+  font: var(--text-label);
+}
+
+.product__section[open] .product__summary::after {
+  content: '−';
+}
+
+.product__description {
+  margin-top: var(--s-3);
+  font: var(--text-small);
+}
+
+.product__description > * + * {
+  margin-top: var(--s-3);
+}
+
+.product__description h2,
+.product__description h3 {
+  font: var(--text-small);
+  font-weight: 500;
+  margin-top: var(--s-5);
+}
+
+.product__description ul {
+  padding-left: var(--s-5);
+}
+
+.product__description a {
+  color: var(--link);
+}
+
+.product__description h2 a,
+.product__description h3 a {
+  color: inherit;
+}
+
+/* ── Link groups: rows of compact cards under a product ── */
+
+.link-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-6);
+}
+
+.link-group__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  list-style: none;
+  margin-top: var(--s-3);
+}
+
+.link-group__cards > li {
+  width: 280px;
+}
+
+/* ── Cards ── */
+
+.card--compact {
+  display: block;
+  border: 1px solid var(--accent);
+  background: var(--bg);
+}
+
+.card__image {
+  display: block;
+}
+
+.card__image img {
+  width: 100%;
+}
+
+.card__link {
+  display: block;
+  padding: var(--s-3) var(--s-3) 0;
+}
+
+.card__link:last-child {
+  padding-bottom: var(--s-3);
+}
+
+.card__title {
+  display: block;
+  font: var(--text-small);
+  font-weight: 500;
+  margin-bottom: var(--s-1);
+}
+
+a.card__link:hover .card__title,
+a.card__link:focus-visible .card__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.card__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font: var(--text-small);
+}
+
+.card__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-3);
+}
+
+.card__meta {
+  font: var(--text-small);
+  color: var(--fg-dim);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.pill {
+  background: var(--subject);
+  color: var(--ink);
+  font: var(--text-small);
+  font-weight: 500;
+  line-height: 1;
+  padding: var(--s-2) var(--s-3);
+}
+
+/* Product: no frame, the image straight on the page. */
+.card--product {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.card__heading {
+  font: var(--text-body);
+  font-weight: 500;
+}
+
+.card__heading a {
+  color: var(--link);
+}
+
+.card__heading a:hover,
+.card__heading a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.card__detail {
+  font: var(--text-small);
+  color: var(--fg-dim);
+}
+
+.card--product .order {
+  font: var(--text-body);
+}
+
+.product-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-7);
+  max-width: 1040px;
+  list-style: none;
+}
+
+/* ── Skeleton's plain templates (cart, search, pages, blog) ── */
+
+main h1:not([class]) {
+  font: var(--text-heading);
+  margin: var(--s-7) 0 var(--s-5);
+}
+
+main :is(p, table, form):not([class]) + * {
+  margin-top: var(--s-4);
+}
+
+main a:not([class]) {
+  color: var(--link);
+}
+
+main input,
+main select,
+main textarea,
+main button {
+  font: inherit;
+}
+
+@media (max-width: 800px) {
+  .product,
+  .product-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,9 @@
+{% block 'container' %}
+  <h1 class="page-title">{{ collection.title }}</h1>
+  {% paginate collection.products by 24 %}
+    {% render 'product-cards', products: collection.products %}
+    {%- if paginate.pages > 1 -%}
+      {{- paginate | default_pagination -}}
+    {%- endif -%}
+  {% endpaginate %}
+{% endblock %}

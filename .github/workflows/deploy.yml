@@ -42,3 +42,36 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # The shop theme (shop-theme/) goes to the live theme on every deploy. The
+  # theme editor isn't used: this repo is the theme's source of truth.
+  shop-theme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm shop-theme:push
+        env:
+          SHOPIFY_FLAG_STORE: kcuudp-d5.myshopify.com
+          # An Admin API token with the write_themes scope works as the CLI's
+          # theme password.
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_ADMIN_TOKEN }}
+
+  # Product notes go to Shopify once the site is live, so the shop's cards
+  # link to pages and images that already exist.
+  shop-sync:
+    runs-on: ubuntu-latest
+    needs: deploy
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm shop-sync
+        env:
+          SHOPIFY_STORE: kcuudp-d5.myshopify.com
+          SHOPIFY_ADMIN_TOKEN: ${{ secrets.SHOPIFY_ADMIN_TOKEN }}

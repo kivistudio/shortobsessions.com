@@ -1,0 +1,27 @@
+{% doc %}
+  The site's header, shared with shortobsessions.com: the so.. mark and the
+  one-line menu. The current page's link leads with a small accent square.
+
+  @param {string} [current] - The current menu item: 'about', 'field-notes', 'journal' or 'shop'.
+  @param {boolean} [dark] - Light ink, for a dark page.
+{% enddoc %}
+
+<header class="header{% if dark %} header--dark{% endif %}">
+  <a href="https://shortobsessions.com/" class="header__mark" aria-label="{{ 'header.home' | t }}">
+    {{- 'logo.svg' | inline_asset_content -}}
+  </a>
+  <nav class="header__menu" aria-label="{{ 'header.menu' | t }}">
+    <a href="https://shortobsessions.com/about/" class="header__link" {% if current == 'about' %}aria-current="page"{% endif %}>
+      {{- 'header.about' | t -}}
+    </a>
+    <a href="https://shortobsessions.com/field-notes/" class="header__link" {% if current == 'field-notes' %}aria-current="page"{% endif %}>
+      {{- 'header.field_notes' | t -}}
+    </a>
+    <a href="https://shortobsessions.com/journal/" class="header__link" {% if current == 'journal' %}aria-current="page"{% endif %}>
+      {{- 'header.journal' | t -}}
+    </a>
+    <a href="{{ routes.root_url }}" class="header__link" {% if current == 'shop' %}aria-current="page"{% endif %}>
+      {{- 'header.shop' | t -}}
+    </a>
+  </nav>
+</header>
