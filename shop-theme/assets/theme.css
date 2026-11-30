@@ -61,6 +61,24 @@ img {
   margin-top: var(--s-8);
 }
 
+/* The site's Obsession button (src/components/ObsessionButton.astro): the
+   fill never changes; a hard teal block steps out behind it. */
+.button {
+  display: inline-block;
+  padding: var(--s-5) var(--s-8);
+  background: var(--accent);
+  color: var(--ink);
+  font: var(--text-button);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  transition: box-shadow 200ms ease;
+}
+
+.button:hover,
+.button:focus-visible {
+  box-shadow: var(--shadow-offset);
+}
+
 /* ── Header ── */
 
 .header {
@@ -404,7 +422,7 @@ a.card__link:focus-visible .card__title {
   list-style: none;
 }
 
-/* ── Skeleton's plain templates (cart, pages, collections) ── */
+/* ── Skeleton's plain templates (pages, collections) ── */
 
 main h1:not([class]) {
   font: var(--text-heading);

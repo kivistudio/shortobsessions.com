@@ -1,17 +1,7 @@
 {
   "404": {
-    "title": "404",
-    "not_found": "Page not found.",
-    "back_to_shopping": "Back to shopping"
-  },
-  "cart": {
-    "checkout": "Checkout",
-    "title": "Cart",
-    "update": "Update",
-    "remove": "Remove"
-  },
-  "collections": {
-    "title": "Collections"
+    "title": "Ooops…",
+    "go_back": "Go back"
   },
   "password": {
     "title": "This shop is private",
